@@ -1,4 +1,3 @@
-
 import os
 import sys
 import json
@@ -6,9 +5,11 @@ import math
 import re
 import time
 import gc
+import base64
 import threading
 import urllib.request
 import urllib.parse
+import urllib.error
 import pandas as pd
 
 from pathlib import Path
@@ -37,16 +38,6 @@ app.secret_key = os.getenv(
 BASE_DIR = Path(__file__).resolve().parent
 AIML_DIR = BASE_DIR.parent / "AI ML model"
 DATA_DIR = BASE_DIR.parent / "Data Science"
-COMPUTER_VISION_DIR = BASE_DIR.parent / "Computer Vision"
-
-CV_MODEL_PATH = (
-    COMPUTER_VISION_DIR
-    / "runs"
-    / "detect"
-    / "warning_light_final"
-    / "weights"
-    / "best.pt"
-)
 
 CV_UPLOAD_DIR = BASE_DIR / "static" / "cv_uploads"
 CV_RESULT_DIR = BASE_DIR / "static" / "cv_results"
@@ -56,7 +47,26 @@ ALLOWED_IMAGE_EXTENSIONS = {
 }
 
 MAX_IMAGE_SIZE = 10 * 1024 * 1024
-MAX_IMAGE_DIMENSION = 640
+
+CV_INFERENCE_URL = os.getenv(
+    "CV_INFERENCE_URL", ""
+).strip().rstrip("/")
+
+CV_PROXY_TOKEN = os.getenv(
+    "CV_PROXY_TOKEN", ""
+).strip()
+
+CV_TIMEOUT = int(os.getenv("CV_TIMEOUT", "180"))
+
+CV_AVAILABLE = bool(
+    CV_INFERENCE_URL and CV_PROXY_TOKEN
+)
+
+CV_ERROR = (
+    None
+    if CV_AVAILABLE
+    else "Computer Vision service is not configured. Check CV_INFERENCE_URL and CV_PROXY_TOKEN."
+)
 
 CV_UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
 CV_RESULT_DIR.mkdir(parents=True, exist_ok=True)
@@ -132,83 +142,17 @@ except Exception as error:
     OLLAMA_ERROR = str(error)
 
 
-print(
-    f"[Startup] Ollama configured: {OLLAMA_AVAILABLE}"
-)
+print(f"[Startup] Ollama configured: {OLLAMA_AVAILABLE}")
 
 if not OLLAMA_AVAILABLE:
     print(f"[Startup] Ollama status: {OLLAMA_ERROR}")
 
 
 # ==========================================
-# MEMBER 3 - COMPUTER VISION CONNECTION
+# COMPUTER VISION REMOTE SERVICE
 # ==========================================
 
-_cv_model = None
-
-CV_AVAILABLE = CV_MODEL_PATH.is_file()
-
-CV_ERROR = (
-    None
-    if CV_AVAILABLE
-    else f"Trained YOLO model not found: {CV_MODEL_PATH}"
-)
-
-# Prevent multiple simultaneous YOLO model loads/inferences
 CV_SCAN_LOCK = threading.Lock()
-
-
-def get_cv_model():
-    """
-    Load YOLO only when an image scan is requested.
-    Keep one model instance in memory.
-    """
-
-    global _cv_model, CV_AVAILABLE, CV_ERROR
-
-    if _cv_model is not None:
-        return _cv_model
-
-    if not CV_MODEL_PATH.is_file():
-        CV_AVAILABLE = False
-
-        CV_ERROR = (
-            f"Trained YOLO model not found: {CV_MODEL_PATH}"
-        )
-
-        raise FileNotFoundError(CV_ERROR)
-
-    try:
-        # Limit PyTorch CPU thread usage.
-        import torch
-
-        torch.set_num_threads(1)
-
-        try:
-            torch.set_num_interop_threads(1)
-        except RuntimeError:
-            pass
-
-        from ultralytics import YOLO
-
-        print("[Computer Vision] Loading YOLO model...")
-
-        _cv_model = YOLO(str(CV_MODEL_PATH))
-
-        CV_AVAILABLE = True
-        CV_ERROR = None
-
-        print("[Computer Vision] YOLO model loaded successfully.")
-
-        return _cv_model
-
-    except Exception as error:
-        CV_AVAILABLE = False
-        CV_ERROR = str(error)
-
-        print(f"[Computer Vision Error] {error}")
-
-        raise
 
 
 def allowed_image(filename):
@@ -218,53 +162,130 @@ def allowed_image(filename):
     )
 
 
-# ==========================================
-# IMAGE PREPROCESSING
-# ==========================================
-
-def preprocess_dashboard_image(uploaded_file, destination):
-    """
-    Resize uploaded dashboard image before YOLO inference.
-
-    This reduces memory consumption for large mobile images.
-    """
+def verify_image(image_bytes):
+    """Check that uploaded bytes contain a valid image."""
 
     try:
-        uploaded_file.stream.seek(0)
+        with Image.open(
+            __import__("io").BytesIO(image_bytes)
+        ) as image:
 
-        with Image.open(uploaded_file.stream) as image:
+            image.verify()
 
-            # Correct image rotation from phone camera metadata.
-            image = ImageOps.exif_transpose(image)
-
-            # Convert to standard RGB.
-            image = image.convert("RGB")
-
-            # Resize while preserving aspect ratio.
-            image.thumbnail(
-                (MAX_IMAGE_DIMENSION, MAX_IMAGE_DIMENSION),
-                Image.Resampling.LANCZOS
-            )
-
-            # Save a compressed JPEG for inference.
-            image.save(
-                destination,
-                format="JPEG",
-                quality=85,
-                optimize=True
-            )
-
-            return image.size
-
-    except UnidentifiedImageError:
+    except (
+        UnidentifiedImageError,
+        OSError,
+        Image.DecompressionBombError
+    ):
         raise ValueError(
             "The uploaded file is not a valid image."
         )
 
-    except Image.DecompressionBombError:
-        raise ValueError(
-            "The image dimensions are too large."
+
+def send_image_to_yolo(image_bytes, filename):
+    """
+    Send the uploaded image to the local YOLO server
+    through the authenticated Cloudflare tunnel.
+    """
+
+    if not CV_INFERENCE_URL or not CV_PROXY_TOKEN:
+        raise RuntimeError(
+            "Computer Vision service is not configured. "
+            "Check CV_INFERENCE_URL and CV_PROXY_TOKEN in Render."
         )
+
+    boundary = "----BreakdownCarAssistant" + uuid4().hex
+
+    safe_filename = secure_filename(filename) or "dashboard.jpg"
+
+    content_type = "image/jpeg"
+
+    extension = Path(safe_filename).suffix.lower()
+
+    if extension == ".png":
+        content_type = "image/png"
+    elif extension == ".webp":
+        content_type = "image/webp"
+
+    body_parts = [
+        f"--{boundary}\r\n".encode(),
+        (
+            f'Content-Disposition: form-data; name="image"; '
+            f'filename="{safe_filename}"\r\n'
+        ).encode(),
+        f"Content-Type: {content_type}\r\n\r\n".encode(),
+        image_bytes,
+        b"\r\n",
+        f"--{boundary}--\r\n".encode()
+    ]
+
+    body = b"".join(body_parts)
+
+    endpoint = f"{CV_INFERENCE_URL}/scan"
+
+    headers = {
+        "Authorization": f"Bearer {CV_PROXY_TOKEN}",
+        "Content-Type": f"multipart/form-data; boundary={boundary}",
+        "Content-Length": str(len(body))
+    }
+
+    api_request = urllib.request.Request(
+        endpoint,
+        data=body,
+        headers=headers,
+        method="POST"
+    )
+
+    try:
+        with urllib.request.urlopen(
+            api_request,
+            timeout=CV_TIMEOUT
+        ) as response:
+
+            raw_response = response.read().decode(
+                "utf-8",
+                errors="replace"
+            )
+
+    except urllib.error.HTTPError as error:
+
+        details = error.read().decode(
+            "utf-8",
+            errors="replace"
+        )
+
+        raise RuntimeError(
+            f"YOLO service returned HTTP {error.code}: "
+            f"{details[:300]}"
+        ) from error
+
+    except urllib.error.URLError as error:
+
+        raise RuntimeError(
+            "Cannot connect to the YOLO service. "
+            "Check that your computer and Cloudflare tunnel "
+            f"are running. Details: {error}"
+        ) from error
+
+    try:
+        result = json.loads(raw_response)
+
+    except json.JSONDecodeError as error:
+
+        raise RuntimeError(
+            "YOLO service returned an invalid response. "
+            "Check the Cloudflare tunnel URL."
+        ) from error
+
+    if not isinstance(result, dict):
+        raise RuntimeError("Invalid YOLO service response.")
+
+    if not result.get("success"):
+        raise RuntimeError(
+            result.get("error", "YOLO image scanning failed.")
+        )
+
+    return result
 
 
 # ==========================================
@@ -564,14 +585,12 @@ def chatbot_api():
     ).strip()
 
     if not message:
-
         return jsonify({
             "success": False,
             "response": "Please enter your question."
         }), 400
 
     if len(message) > 3000:
-
         return jsonify({
             "success": False,
             "response": "Please keep your message under 3000 characters."
@@ -630,7 +649,6 @@ def chatbot_api():
             "prediction": predicted_fault
         })
 
-    # Check Ollama configuration.
     ollama_ready = bool(
         OLLAMA_AVAILABLE and ask_ollama
     )
@@ -681,14 +699,12 @@ def chatbot_api():
             not isinstance(response, str)
             or not response.strip()
         ):
-
             raise RuntimeError(
                 "Ollama returned an empty response."
             )
 
         response = response.strip()
 
-        # Save only the most recent messages.
         chat_history.append({
             "user": message,
             "assistant": response
@@ -709,7 +725,8 @@ def chatbot_api():
 
     except Exception as error:
 
-        print(f"[Ollama Chatbot Error] {error}")
+        # Do not print proxy tokens or environment secrets.
+        print(f"[Ollama Chatbot Error] {type(error).__name__}: {error}")
 
         return jsonify({
             "success": False,
@@ -726,7 +743,7 @@ def chatbot_api():
 
 
 # ==========================================
-# MEMBER 3 - DASHBOARD WARNING LIGHT SCANNER
+# MEMBER 3 - REMOTE COMPUTER VISION SCANNER
 # ==========================================
 
 @app.route("/image-scan", methods=["GET", "POST"])
@@ -746,9 +763,7 @@ def image_scan():
             or not uploaded_file.filename
         ):
 
-            error_message = (
-                "Please choose a dashboard image."
-            )
+            error_message = "Please choose a dashboard image."
 
         elif not allowed_image(uploaded_file.filename):
 
@@ -756,154 +771,106 @@ def image_scan():
                 "Please upload a PNG, JPG, JPEG or WEBP image."
             )
 
+        elif not CV_AVAILABLE:
+
+            error_message = (
+                "Computer Vision service is unavailable. "
+                "Check the Render environment variables."
+            )
+
         else:
 
-            output_path = None
-            input_path = None
             lock_acquired = False
-            results = None
+            output_path = None
 
             try:
 
-                # Prevent simultaneous YOLO scans.
                 lock_acquired = CV_SCAN_LOCK.acquire(
                     blocking=False
                 )
 
                 if not lock_acquired:
-
                     raise RuntimeError(
                         "Another image scan is in progress. "
                         "Please wait and try again."
                     )
 
-                unique_id = uuid4().hex
-
-                output_name = (
-                    f"{unique_id}_detected.jpg"
-                )
-
-                input_name = (
-                    f"{unique_id}_processed.jpg"
-                )
-
-                input_path = CV_UPLOAD_DIR / input_name
-                output_path = CV_RESULT_DIR / output_name
-
-                # Check uploaded file size before processing.
-                uploaded_file.stream.seek(0, os.SEEK_END)
-
-                uploaded_size = uploaded_file.stream.tell()
-
                 uploaded_file.stream.seek(0)
 
-                if uploaded_size == 0:
+                image_bytes = uploaded_file.stream.read(
+                    MAX_IMAGE_SIZE + 1
+                )
 
-                    raise ValueError(
-                        "The uploaded image is empty."
-                    )
+                if not image_bytes:
+                    raise ValueError("The uploaded image is empty.")
 
-                if uploaded_size > MAX_IMAGE_SIZE:
-
+                if len(image_bytes) > MAX_IMAGE_SIZE:
                     raise ValueError(
                         "Image size must be 10 MB or less."
                     )
 
-                # Resize image to reduce inference memory.
-                image_dimensions = preprocess_dashboard_image(
-                    uploaded_file,
-                    input_path
-                )
+                verify_image(image_bytes)
 
                 print(
-                    f"[Image Scan] Processed image size: "
-                    f"{image_dimensions}"
+                    f"[Image Scan] Sending image "
+                    f"({len(image_bytes)} bytes) to remote YOLO service."
                 )
 
-                # Load model only when required.
-                model = get_cv_model()
-
-                print("[Image Scan] Starting YOLO inference.")
-
-                results = model.predict(
-                    source=str(input_path),
-                    imgsz=416,
-                    conf=0.25,
-                    device="cpu",
-                    half=False,
-                    batch=1,
-                    max_det=30,
-                    verbose=False
+                remote_result = send_image_to_yolo(
+                    image_bytes,
+                    uploaded_file.filename
                 )
 
-                if not results:
-
-                    raise RuntimeError(
-                        "The model did not return a prediction."
-                    )
-
-                result = results[0]
+                remote_detections = remote_result.get(
+                    "detections", []
+                )
 
                 detections = []
 
-                if result.boxes is not None:
+                for item in remote_detections:
 
-                    for box in result.boxes:
+                    confidence = float(
+                        item.get("confidence", 0)
+                    )
 
-                        class_id = int(
-                            box.cls[0].item()
+                    detections.append({
+                        "name": str(
+                            item.get("class", "Unknown")
+                        ),
+                        "confidence": round(
+                            confidence * 100, 1
                         )
-
-                        confidence = float(
-                            box.conf[0].item()
-                        )
-
-                        if isinstance(model.names, dict):
-
-                            class_name = model.names.get(
-                                class_id,
-                                str(class_id)
-                            )
-
-                        else:
-
-                            class_name = (
-                                model.names[class_id]
-                                if class_id < len(model.names)
-                                else str(class_id)
-                            )
-
-                        detections.append({
-                            "name": str(class_name),
-                            "confidence": round(
-                                confidence * 100, 1
-                            )
-                        })
+                    })
 
                 detections.sort(
                     key=lambda item: item["confidence"],
                     reverse=True
                 )
 
-                # Save annotated image.
-                import cv2
-
-                annotated_image = result.plot()
-
-                saved = cv2.imwrite(
-                    str(output_path),
-                    annotated_image,
-                    [
-                        cv2.IMWRITE_JPEG_QUALITY,
-                        85
-                    ]
+                annotated_base64 = remote_result.get(
+                    "annotated_image", ""
                 )
 
-                if not saved:
-
+                if not annotated_base64:
                     raise RuntimeError(
-                        "Could not save the annotated prediction image."
+                        "YOLO service did not return the annotated image."
                     )
+
+                try:
+                    annotated_bytes = base64.b64decode(
+                        annotated_base64,
+                        validate=True
+                    )
+                except Exception as error:
+                    raise RuntimeError(
+                        "YOLO service returned an invalid annotated image."
+                    ) from error
+
+                output_name = f"{uuid4().hex}_detected.jpg"
+                output_path = CV_RESULT_DIR / output_name
+
+                with open(output_path, "wb") as output_file:
+                    output_file.write(annotated_bytes)
 
                 scan_result = {
                     "image_url": (
@@ -939,21 +906,17 @@ def image_scan():
                 )
 
                 print(
-                    f"[Image Scan Error] {error}"
+                    f"[Image Scan Error] {type(error).__name__}: {error}"
                 )
 
-            finally:
-
-                results = None
-
-                if input_path and input_path.exists():
-
+                if output_path and output_path.exists():
                     try:
-                        input_path.unlink()
+                        output_path.unlink()
                     except OSError:
                         pass
 
-                # Release temporary memory.
+            finally:
+
                 gc.collect()
 
                 if lock_acquired:
@@ -1533,7 +1496,7 @@ if __name__ == "__main__":
 
     print(
         "Computer Vision:",
-        "Model file found"
+        "Remote YOLO service configured"
         if CV_AVAILABLE
         else CV_ERROR
     )
