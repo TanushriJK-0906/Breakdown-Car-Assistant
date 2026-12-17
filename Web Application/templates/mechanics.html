@@ -1,0 +1,332 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nearby Mechanics | Breakdown Car Assistant</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #071426;
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .back {
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .panel {
+            background: #10223b;
+            border: 1px solid #263b59;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .panel h2 {
+            font-size: 19px;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #a8b7ca;
+            font-size: 14px;
+            line-height: 1.7;
+            margin-bottom: 18px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            padding: 13px 20px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #status {
+            margin-top: 16px;
+            color: #93c5fd;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .mechanic-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .mechanic-card {
+            background: #0b1b30;
+            border: 1px solid #263b59;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .mechanic-card h3 {
+            font-size: 17px;
+            margin-bottom: 10px;
+        }
+
+        .mechanic-card p {
+            color: #a8b7ca;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-bottom: 7px;
+        }
+
+        .directions {
+            display: inline-block;
+            margin-top: 12px;
+            padding: 10px 15px;
+            background: #164e63;
+            color: #a5f3fc;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .directions:hover {
+            background: #155e75;
+        }
+
+        .empty {
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .map-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: #60a5fa;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 16px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header>
+        <div>
+            <h1>Nearby Mechanic Finder</h1>
+            <p class="subtitle">Find nearby garages and vehicle repair services</p>
+        </div>
+
+        <a href="/dashboard" class="back">← Back to Dashboard</a>
+    </header>
+
+    <section class="panel">
+        <h2>Find Mechanics Near You</h2>
+
+        <p class="description">
+            Allow location access to find nearby mechanics and garages.
+            Your browser will request permission before sharing your location.
+        </p>
+
+        <button id="findButton" onclick="findMechanics()">
+            Use My Current Location
+        </button>
+
+        <p id="status">Click the button to start searching.</p>
+
+        <a id="allMapsLink"
+           class="map-link"
+           href="#"
+           target="_blank"
+           rel="noopener"
+           style="display:none;">
+            View nearby mechanics on Google Maps →
+        </a>
+    </section>
+
+    <section class="panel">
+        <h2>Nearby Mechanics</h2>
+
+        <div id="mechanicList" class="mechanic-list">
+            <p class="empty">
+                Your nearby mechanic results will appear here after location access.
+            </p>
+        </div>
+    </section>
+
+</div>
+
+<script>
+    async function findMechanics() {
+        const status = document.getElementById("status");
+        const list = document.getElementById("mechanicList");
+        const button = document.getElementById("findButton");
+        const mapsLink = document.getElementById("allMapsLink");
+
+        if (!navigator.geolocation) {
+            status.textContent = "Geolocation is not supported by this browser.";
+            return;
+        }
+
+        button.disabled = true;
+        status.textContent = "Requesting your location...";
+        list.innerHTML = "";
+        mapsLink.style.display = "none";
+
+        navigator.geolocation.getCurrentPosition(
+            async function(position) {
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+
+                status.textContent = "Location received. Searching nearby mechanics...";
+
+                mapsLink.href =
+                    `https://www.google.com/maps/search/mechanics/@${latitude},${longitude},14z`;
+
+                mapsLink.style.display = "inline-block";
+
+                try {
+                    const response = await fetch(
+                        `/api/mechanics?lat=${latitude}&lon=${longitude}`
+                    );
+
+                    const data = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(data.error || "Could not retrieve mechanic results.");
+                    }
+
+                    if (!data.mechanics || data.mechanics.length === 0) {
+                        list.innerHTML =
+                            '<p class="empty">No nearby mechanics were found. Try viewing Google Maps for more results.</p>';
+
+                        status.textContent = "Search completed. No nearby results were returned.";
+                        return;
+                    }
+
+                    data.mechanics.forEach(function(mechanic) {
+                        const card = document.createElement("div");
+                        card.className = "mechanic-card";
+
+                        const name = document.createElement("h3");
+                        name.textContent = mechanic.name || "Mechanic / Garage";
+
+                        const address = document.createElement("p");
+                        address.textContent = "Address: " + (mechanic.address || "Address unavailable");
+
+                        const distance = document.createElement("p");
+                        distance.textContent = "Distance: " +
+                            (mechanic.distance_km !== undefined
+                                ? mechanic.distance_km + " km"
+                                : "Unavailable");
+
+                        const directions = document.createElement("a");
+                        directions.className = "directions";
+                        directions.textContent = "Get Directions";
+                        directions.href =
+                            `https://www.google.com/maps/dir/?api=1&destination=${mechanic.latitude},${mechanic.longitude}`;
+                        directions.target = "_blank";
+                        directions.rel = "noopener";
+
+                        card.appendChild(name);
+                        card.appendChild(address);
+                        card.appendChild(distance);
+                        card.appendChild(directions);
+
+                        list.appendChild(card);
+                    });
+
+                    status.textContent =
+                        data.mechanics.length + " nearby mechanic(s) found.";
+
+                } catch (error) {
+                    status.textContent = "Search error: " + error.message;
+                    list.innerHTML =
+                        '<p class="empty">Could not load mechanic results. You can still use the Google Maps link above.</p>';
+                } finally {
+                    button.disabled = false;
+                }
+            },
+
+            function(error) {
+                button.disabled = false;
+
+                if (error.code === error.PERMISSION_DENIED) {
+                    status.textContent =
+                        "Location permission was denied. Allow location access in your browser and try again.";
+                } else if (error.code === error.POSITION_UNAVAILABLE) {
+                    status.textContent = "Your location is currently unavailable.";
+                } else {
+                    status.textContent = "Location request timed out. Please try again.";
+                }
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    }
+</script>
+
+</body>
+</html>

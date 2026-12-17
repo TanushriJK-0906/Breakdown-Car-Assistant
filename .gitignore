@@ -1,0 +1,26 @@
+.env
+**/.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.ipynb_checkpoints/
+**/.gradle/
+**/build/
+**/.idea/
+**/node_modules/
+
+# Computer Vision training dataset
+Computer Vision/dataset/
+
+# Ignore old YOLO training and prediction outputs
+Computer Vision/runs/*
+!Computer Vision/runs/detect/
+Computer Vision/runs/detect/*
+!Computer Vision/runs/detect/warning_light_final/
+Computer Vision/runs/detect/warning_light_final/*
+!Computer Vision/runs/detect/warning_light_final/weights/
+Computer Vision/runs/detect/warning_light_final/weights/*
+!Computer Vision/runs/detect/warning_light_final/weights/best.pt

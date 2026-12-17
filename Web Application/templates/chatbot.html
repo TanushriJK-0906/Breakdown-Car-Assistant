@@ -1,0 +1,409 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Repair Guidance Chatbot</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Inter, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #080f1e;
+            color: #e8eefc;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: 23px;
+        }
+
+        .top p {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        .back {
+            color: #55c8ff;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .chat-card {
+            background: #111f33;
+            border: 1px solid #253851;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 20px;
+            border-bottom: 1px solid #253851;
+            display: flex;
+            align-items: center;
+            gap: 13px;
+        }
+
+        .bot-icon {
+            width: 43px;
+            height: 43px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #087cf5, #05c9c0);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        .chat-header h2 {
+            font-size: 14px;
+        }
+
+        .chat-header p {
+            color: #38ddba;
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .prediction {
+            margin: 18px;
+            padding: 15px;
+            border: 1px solid #23608a;
+            background: #102d49;
+            border-radius: 10px;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .prediction strong {
+            color: #55c8ff;
+        }
+
+        .messages {
+            height: 390px;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 82%;
+            padding: 13px 15px;
+            border-radius: 12px;
+            font-size: 13px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+        }
+
+        .bot {
+            align-self: flex-start;
+            background: #1b3049;
+            border: 1px solid #304967;
+        }
+
+        .user {
+            align-self: flex-end;
+            background: #075985;
+            color: white;
+        }
+
+        .input-area {
+            padding: 17px;
+            border-top: 1px solid #253851;
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 14px;
+            background: #080f1e;
+            color: white;
+            border: 1px solid #304967;
+            border-radius: 9px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #1598dc;
+        }
+
+        button {
+            border: none;
+            padding: 0 20px;
+            border-radius: 9px;
+            background: #087cf5;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        button:hover {
+            background: #0564c7;
+        }
+
+        .quick-questions {
+            padding: 0 18px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .quick-questions button {
+            padding: 9px 12px;
+            background: #1b3049;
+            border: 1px solid #304967;
+            font-size: 11px;
+        }
+
+        .quick-questions button:hover {
+            background: #075985;
+        }
+
+        .notice {
+            color: #94a3b8;
+            font-size: 10px;
+            line-height: 1.6;
+            padding: 0 18px 18px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .top {
+                align-items: flex-start;
+            }
+
+            .messages {
+                height: 430px;
+            }
+
+            .message {
+                max-width: 95%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top">
+        <div>
+            <h1>AI Vehicle Repair Guidance</h1>
+            <p>Understand your vehicle prediction and get repair guidance.</p>
+        </div>
+
+        <a href="/dashboard" class="back">
+            <i class="fas fa-arrow-left"></i> Dashboard
+        </a>
+    </div>
+
+    <div class="chat-card">
+
+        <div class="chat-header">
+            <div class="bot-icon">
+                <i class="fas fa-robot"></i>
+            </div>
+
+            <div>
+                <h2>Breakdown Car Assistant</h2>
+                <p><i class="fas fa-circle"></i> Chatbot ready</p>
+            </div>
+        </div>
+
+        <div class="prediction">
+            <strong><i class="fas fa-car"></i> Latest AI Prediction</strong>
+            <p id="predictionText">
+                {% if latest_prediction and latest_prediction.result.predictions %}
+                    {{ latest_prediction.result.predictions[0].fault
+                       if latest_prediction.result.predictions[0].fault is defined
+                       else latest_prediction.result.predictions[0].category }}
+                {% else %}
+                    No prediction available. Visit AI Fault Prediction first.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="messages" id="messages">
+            <div class="message bot">
+                Hello! I am your AI Vehicle Repair Guidance Chatbot.
+
+                I can help you understand your predicted fault, suggest safe basic checks, explain driving precautions and find nearby mechanics.
+
+                What would you like to know?
+            </div>
+        </div>
+
+        <div class="quick-questions">
+            <button onclick="sendQuick('Explain my prediction')">
+                Explain my prediction
+            </button>
+
+            <button onclick="sendQuick('Can I fix it myself?')">
+                Can I fix it myself?
+            </button>
+
+            <button onclick="sendQuick('Is it safe to drive?')">
+                Is it safe to drive?
+            </button>
+
+            <button onclick="sendQuick('Find a nearby mechanic')">
+                Find a mechanic
+            </button>
+        </div>
+
+        <div class="input-area">
+            <input
+                type="text"
+                id="userInput"
+                placeholder="Ask about your vehicle problem..."
+                autocomplete="off"
+            >
+
+            <button onclick="sendMessage()">
+                <i class="fas fa-paper-plane"></i>
+                Send
+            </button>
+        </div>
+
+        <p class="notice">
+            Safety notice: Chatbot guidance is informational and cannot
+            confirm a diagnosis. Serious vehicle problems require professional
+            inspection. Never attempt dangerous repairs yourself.
+        </p>
+
+    </div>
+
+</div>
+
+<script>
+    const messages = document.getElementById("messages");
+    const userInput = document.getElementById("userInput");
+
+    function addMessage(text, type) {
+        const message = document.createElement("div");
+        message.className = "message " + type;
+        message.textContent = text;
+
+        messages.appendChild(message);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    async function sendMessage() {
+
+        const message = userInput.value.trim();
+
+        if (!message) {
+            return;
+        }
+
+        addMessage(message, "user");
+        userInput.value = "";
+
+        const waiting = document.createElement("div");
+        waiting.className = "message bot";
+        waiting.textContent = "Thinking...";
+        messages.appendChild(waiting);
+
+        messages.scrollTop = messages.scrollHeight;
+
+        try {
+
+            const response = await fetch("/api/chatbot", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: message
+                })
+            });
+
+            const data = await response.json();
+
+            waiting.remove();
+
+            if (!response.ok || !data.success) {
+                addMessage(
+                    data.response || "Sorry, something went wrong.",
+                    "bot"
+                );
+                return;
+            }
+
+            addMessage(data.response, "bot");
+
+            if (data.prediction) {
+                document.getElementById("predictionText").textContent =
+                    data.prediction;
+            }
+
+            if (data.route) {
+                const link = document.createElement("a");
+                link.href = data.route;
+                link.textContent = "Open Nearby Mechanics";
+                link.style.color = "#55c8ff";
+                link.style.display = "inline-block";
+                link.style.marginTop = "10px";
+                link.style.fontSize = "13px";
+
+                messages.appendChild(link);
+                messages.scrollTop = messages.scrollHeight;
+            }
+
+        } catch (error) {
+
+            waiting.remove();
+
+            addMessage(
+                "Unable to connect to the chatbot. Please check whether the Flask application is running.",
+                "bot"
+            );
+        }
+    }
+
+    function sendQuick(question) {
+        userInput.value = question;
+        sendMessage();
+    }
+
+    userInput.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+    });
+</script>
+
+</body>
+</html>

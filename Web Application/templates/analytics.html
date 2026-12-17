@@ -1,0 +1,805 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Analytics | Breakdown Car Assistant</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #081426;
+            color: #e8f1ff;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #42c8ff;
+            font-size: 30px;
+        }
+
+        .subtitle {
+            color: #91a9c5;
+            margin-top: 8px;
+        }
+
+        .back-btn {
+            text-decoration: none;
+            background: #087da8;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+        }
+
+        .back-btn:hover {
+            background: #0ba6d8;
+        }
+
+        .notice {
+            background: #102c43;
+            border: 1px solid #17618a;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            color: #b8dcf5;
+            line-height: 1.6;
+        }
+
+        .error {
+            background: #421f2a;
+            border: 1px solid #b84a5a;
+            padding: 18px;
+            border-radius: 10px;
+            color: #ffb9c2;
+        }
+
+        .section-title {
+            color: #42c8ff;
+            margin: 30px 0 18px;
+            font-size: 22px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+        }
+
+        .stat-card {
+            background: #11243b;
+            border: 1px solid #203d5e;
+            padding: 23px;
+            border-radius: 14px;
+            transition: 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            border-color: #25b9f0;
+        }
+
+        .stat-card p {
+            color: #91a9c5;
+            font-size: 14px;
+        }
+
+        .stat-card h2 {
+            color: #42c8ff;
+            font-size: 27px;
+            margin-top: 12px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: #11243b;
+            border: 1px solid #203d5e;
+            border-radius: 14px;
+            padding: 22px;
+            min-width: 0;
+        }
+
+        .chart-card h3 {
+            margin-bottom: 20px;
+            color: #d9efff;
+        }
+
+        .chart-container {
+            height: 300px;
+            position: relative;
+        }
+
+        .table-card {
+            background: #11243b;
+            border: 1px solid #203d5e;
+            border-radius: 14px;
+            padding: 20px;
+            margin-top: 20px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #263e59;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        th {
+            color: #42c8ff;
+            background: #172d47;
+        }
+
+        td {
+            color: #d0deef;
+        }
+
+        tr:hover td {
+            background: #18334e;
+        }
+
+        .graphs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .graph-card {
+            background: #11243b;
+            border: 1px solid #203d5e;
+            border-radius: 14px;
+            padding: 15px;
+        }
+
+        .graph-card h3 {
+            color: #d9efff;
+            margin-bottom: 12px;
+        }
+
+        .graph-card img {
+            width: 100%;
+            height: auto;
+            border-radius: 8px;
+            background: white;
+        }
+
+        .empty {
+            color: #91a9c5;
+            padding: 15px 0;
+        }
+
+        footer {
+            text-align: center;
+            color: #7189a5;
+            margin-top: 45px;
+            padding: 20px;
+            border-top: 1px solid #203d5e;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h1>Vehicle Data Analytics</h1>
+            <p class="subtitle">
+                Breakdown Car Assistant | Member 2 - Data Science
+            </p>
+        </div>
+
+        <a href="/dashboard" class="back-btn">
+            ← Back to Dashboard
+        </a>
+    </header>
+
+    <div class="notice">
+        <strong>Dataset Information:</strong>
+        This analytics module uses NHTSA vehicle complaint records
+        from 2020–2024. The dataset contains 418,804 cleaned complaint
+        records. These are reported complaints from the United States,
+        not live vehicle readings or Indian vehicle statistics.
+    </div>
+
+    {% if analytics_error %}
+
+        <div class="error">
+            <h3>Unable to load analytics data</h3>
+            <p>{{ analytics_error }}</p>
+            <p>Please check the Member 2 CSV files and their paths.</p>
+        </div>
+
+    {% else %}
+
+        <!-- SUMMARY CARDS -->
+
+        <h2 class="section-title">Dataset Overview</h2>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <p>Total Complaints</p>
+                <h2 id="totalComplaints">Loading...</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Highest Complaint Year</p>
+                <h2 id="highestYear">Loading...</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Highest Crash Component</p>
+                <h2 id="highestCrash">Loading...</h2>
+            </div>
+
+            <div class="stat-card">
+                <p>Highest Fire Component</p>
+                <h2 id="highestFire">Loading...</h2>
+            </div>
+
+        </div>
+
+
+        <!-- YEAR-WISE ANALYSIS -->
+
+        <h2 class="section-title">Year-wise Complaint Analysis</h2>
+
+        <div class="chart-grid">
+
+            <div class="chart-card">
+                <h3>Total Complaints by Year</h3>
+                <div class="chart-container">
+                    <canvas id="yearChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Crash and Fire Cases by Year</h3>
+                <div class="chart-container">
+                    <canvas id="incidentChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="table-card">
+            <h3>Year-wise Statistics</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Year</th>
+                        <th>Complaints</th>
+                        <th>Crash Cases</th>
+                        <th>Fire Cases</th>
+                        <th>Injuries</th>
+                        <th>Deaths</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in year_data %}
+                    <tr>
+                        <td>{{ row.Complaint_Year }}</td>
+                        <td>{{ "{:,.0f}".format(row.Total_Complaints|float) }}</td>
+                        <td>{{ "{:,.0f}".format(row.Crash_Cases|float) }}</td>
+                        <td>{{ "{:,.0f}".format(row.Fire_Cases|float) }}</td>
+                        <td>{{ "{:,.0f}".format(row.Total_Injuries|float) }}</td>
+                        <td>{{ "{:,.0f}".format(row.Total_Deaths|float) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+
+        <!-- COMPONENT ANALYSIS -->
+
+        <h2 class="section-title">Vehicle Component Safety Analysis</h2>
+
+        <div class="chart-grid">
+
+            <div class="chart-card">
+                <h3>Top Components by Complaints</h3>
+                <div class="chart-container">
+                    <canvas id="componentChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Component Crash Percentage</h3>
+                <div class="chart-container">
+                    <canvas id="componentCrashChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="table-card">
+            <h3>Component Analysis Details</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Vehicle Component</th>
+                        <th>Complaints</th>
+                        <th>Crash Cases</th>
+                        <th>Fire Cases</th>
+                        <th>Crash %</th>
+                        <th>Fire %</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in component_data %}
+                    <tr>
+                        <td>{{ row.COMPDESC }}</td>
+                        <td>{{ "{:,.0f}".format(row.Total_Complaints|float) }}</td>
+                        <td>{{ "{:,.0f}".format(row.Crash_Cases|float) }}</td>
+                        <td>{{ "{:,.0f}".format(row.Fire_Cases|float) }}</td>
+                        <td>{{ "%.2f"|format(row.Crash_Percentage|float) }}%</td>
+                        <td>{{ "%.2f"|format(row.Fire_Percentage|float) }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+
+        <!-- MANUFACTURER ANALYSIS -->
+
+        <h2 class="section-title">Manufacturer Safety Comparison</h2>
+
+        <div class="chart-grid">
+
+            <div class="chart-card">
+                <h3>Top Manufacturers by Complaints</h3>
+                <div class="chart-container">
+                    <canvas id="manufacturerChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>Manufacturer Crash Percentage</h3>
+                <div class="chart-container">
+                    <canvas id="manufacturerCrashChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="table-card">
+            <h3>Manufacturer Comparison Details</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Manufacturer</th>
+                        <th>Complaints</th>
+                        <th>Crash %</th>
+                        <th>Fire %</th>
+                        <th>Injury %</th>
+                        <th>Deaths</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for row in manufacturer_data %}
+                    <tr>
+                        <td>{{ row.MAKETXT }}</td>
+                        <td>{{ "{:,.0f}".format(row.Total_Complaints|float) }}</td>
+                        <td>{{ "%.2f"|format(row.Crash_Percentage|float) }}%</td>
+                        <td>{{ "%.2f"|format(row.Fire_Percentage|float) }}%</td>
+                        <td>{{ "%.2f"|format(row.Injury_Complaints_Percentage|float) }}%</td>
+                        <td>{{ "{:,.0f}".format(row.Total_Deaths|float) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+
+        <!-- EXISTING MEMBER 2 GRAPHS -->
+
+        <h2 class="section-title">Data Science Visualizations</h2>
+
+        <div class="graphs-grid">
+
+            <div class="graph-card">
+                <h3>Year-wise Complaint Trend</h3>
+                <img src="/analytics/graphs/year_wise_trend.png"
+                     alt="Year-wise complaint trend">
+            </div>
+
+            <div class="graph-card">
+                <h3>Component Crash Percentage</h3>
+                <img src="/analytics/graphs/component_crash_percentage.png"
+                     alt="Component crash percentage">
+            </div>
+
+            <div class="graph-card">
+                <h3>Manufacturer Crash Comparison</h3>
+                <img src="/analytics/graphs/manufacturer_crash_comparison.png"
+                     alt="Manufacturer crash comparison">
+            </div>
+
+            <div class="graph-card">
+                <h3>Top Vehicle Components</h3>
+                <img src="/analytics/graphs/top_components.png"
+                     alt="Top vehicle components">
+            </div>
+
+            <div class="graph-card">
+                <h3>Top Manufacturers</h3>
+                <img src="/analytics/graphs/top_manufacturers.png"
+                     alt="Top manufacturers">
+            </div>
+
+            <div class="graph-card">
+                <h3>Crash Analysis</h3>
+                <img src="/analytics/graphs/crash_analysis.png"
+                     alt="Crash analysis">
+            </div>
+
+            <div class="graph-card">
+                <h3>Fire Analysis</h3>
+                <img src="/analytics/graphs/fire_analysis.png"
+                     alt="Fire analysis">
+            </div>
+
+        </div>
+
+    {% endif %}
+
+
+    <footer>
+        Breakdown Car Assistant | Data Science and Analytics Module
+        <br>
+        Historical complaint analysis based on NHTSA 2020–2024 data.
+    </footer>
+
+</div>
+
+
+{% if not analytics_error %}
+
+<script id="year-data" type="application/json">{{ year_data | tojson }}</script>
+<script id="component-data" type="application/json">{{ component_data | tojson }}</script>
+<script id="manufacturer-data" type="application/json">{{ manufacturer_data | tojson }}</script>
+
+<script>
+
+    // Data received from Flask and Member 2 CSV files
+
+    const years = JSON.parse(document.getElementById("year-data").textContent || "[]");
+    const components = JSON.parse(document.getElementById("component-data").textContent || "[]");
+    const manufacturers = JSON.parse(document.getElementById("manufacturer-data").textContent || "[]");
+
+
+    // Number formatting
+
+    function formatNumber(value) {
+        return Number(value || 0).toLocaleString("en-US");
+    }
+
+
+    // Prepare year data
+
+    const yearLabels = years.map(row => row.Complaint_Year);
+
+    const complaintValues = years.map(
+        row => Number(row.Total_Complaints)
+    );
+
+    const crashValues = years.map(
+        row => Number(row.Crash_Cases)
+    );
+
+    const fireValues = years.map(
+        row => Number(row.Fire_Cases)
+    );
+
+
+    // Prepare component data
+
+    const sortedComponents = [...components].sort(
+        (a, b) => Number(b.Total_Complaints) -
+                  Number(a.Total_Complaints)
+    );
+
+    const topComponents = sortedComponents.slice(0, 10);
+
+
+    // Prepare manufacturer data
+
+    const sortedManufacturers = [...manufacturers].sort(
+        (a, b) => Number(b.Total_Complaints) -
+                  Number(a.Total_Complaints)
+    );
+
+    const topManufacturers = sortedManufacturers.slice(0, 10);
+
+
+    // Summary cards
+
+    const totalComplaints = complaintValues.reduce(
+        (total, value) => total + value, 0
+    );
+
+    document.getElementById("totalComplaints").textContent =
+        formatNumber(totalComplaints);
+
+
+    if (years.length > 0) {
+
+        const highestYear = years.reduce(
+            (a, b) => Number(a.Total_Complaints) >
+                     Number(b.Total_Complaints) ? a : b
+        );
+
+        document.getElementById("highestYear").textContent =
+            highestYear.Complaint_Year;
+    }
+
+
+    if (components.length > 0) {
+
+        const highestCrashComponent = components.reduce(
+            (a, b) => Number(a.Crash_Percentage) >
+                     Number(b.Crash_Percentage) ? a : b
+        );
+
+        const highestFireComponent = components.reduce(
+            (a, b) => Number(a.Fire_Percentage) >
+                     Number(b.Fire_Percentage) ? a : b
+        );
+
+        document.getElementById("highestCrash").textContent =
+            highestCrashComponent.COMPDESC;
+
+        document.getElementById("highestFire").textContent =
+            highestFireComponent.COMPDESC;
+    }
+
+
+    // Chart defaults
+
+    Chart.defaults.color = "#c4d6eb";
+    Chart.defaults.font.family = "Segoe UI";
+
+
+    // 1. Year-wise complaint chart
+
+    new Chart(document.getElementById("yearChart"), {
+
+        type: "line",
+
+        data: {
+            labels: yearLabels,
+
+            datasets: [{
+                label: "Total Complaints",
+                data: complaintValues,
+                borderColor: "#42c8ff",
+                backgroundColor: "rgba(66,200,255,0.15)",
+                fill: true,
+                tension: 0.35
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+
+    // 2. Crash and fire chart
+
+    new Chart(document.getElementById("incidentChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: yearLabels,
+
+            datasets: [
+                {
+                    label: "Crash Cases",
+                    data: crashValues,
+                    backgroundColor: "#ff9f43"
+                },
+                {
+                    label: "Fire Cases",
+                    data: fireValues,
+                    backgroundColor: "#ff5d73"
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+
+    // 3. Top component complaints chart
+
+    new Chart(document.getElementById("componentChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: topComponents.map(row => row.COMPDESC),
+
+            datasets: [{
+                label: "Complaints",
+                data: topComponents.map(
+                    row => Number(row.Total_Complaints)
+                ),
+                backgroundColor: "#42c8ff"
+            }]
+        },
+
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+
+    // 4. Component crash percentage chart
+
+    new Chart(document.getElementById("componentCrashChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: [...components]
+                .sort((a, b) =>
+                    Number(b.Crash_Percentage) -
+                    Number(a.Crash_Percentage)
+                )
+                .slice(0, 10)
+                .map(row => row.COMPDESC),
+
+            datasets: [{
+                label: "Crash Percentage",
+                data: [...components]
+                    .sort((a, b) =>
+                        Number(b.Crash_Percentage) -
+                        Number(a.Crash_Percentage)
+                    )
+                    .slice(0, 10)
+                    .map(row => Number(row.Crash_Percentage)),
+                backgroundColor: "#ff9f43"
+            }]
+        },
+
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+
+    // 5. Manufacturer complaint chart
+
+    new Chart(document.getElementById("manufacturerChart"), {
+
+        type: "bar",
+
+        data: {
+            labels: topManufacturers.map(row => row.MAKETXT),
+
+            datasets: [{
+                label: "Complaints",
+                data: topManufacturers.map(
+                    row => Number(row.Total_Complaints)
+                ),
+                backgroundColor: "#36d6a0"
+            }]
+        },
+
+        options: {
+            indexAxis: "y",
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+
+    // 6. Manufacturer crash percentage chart
+
+    const topCrashManufacturers = [...manufacturers]
+        .sort((a, b) =>
+            Number(b.Crash_Percentage) -
+            Number(a.Crash_Percentage)
+        )
+        .slice(0, 10);
+
+    new Chart(
+        document.getElementById("manufacturerCrashChart"),
+        {
+            type: "bar",
+
+            data: {
+                labels: topCrashManufacturers.map(
+                    row => row.MAKETXT
+                ),
+
+                datasets: [{
+                    label: "Crash Percentage",
+                    data: topCrashManufacturers.map(
+                        row => Number(row.Crash_Percentage)
+                    ),
+                    backgroundColor: "#b38cff"
+                }]
+            },
+
+            options: {
+                indexAxis: "y",
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        }
+    );
+
+</script>
+
+{% endif %}
+
+</body>
+</html>

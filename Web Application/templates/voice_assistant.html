@@ -1,0 +1,651 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multilingual Voice Assistant | Breakdown Car Assistant</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #071426, #102b46);
+            color: #eaf6ff;
+            padding: 25px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            color: #42d9ff;
+            font-size: 30px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #b8cddd;
+            line-height: 1.6;
+        }
+
+        .assistant-card {
+            background: rgba(15, 38, 61, 0.95);
+            border: 1px solid #24516e;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.3);
+        }
+
+        .language-area {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 9px;
+            color: #8deaff;
+            font-weight: bold;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #34718e;
+            border-radius: 9px;
+            background: #091d30;
+            color: white;
+            outline: none;
+            font-size: 15px;
+        }
+
+        select:focus, input:focus {
+            border-color: #42d9ff;
+        }
+
+        .language-note {
+            color: #a9c1d2;
+            font-size: 12px;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .mic-area {
+            text-align: center;
+            padding: 15px 0 25px;
+        }
+
+        .mic {
+            width: 105px;
+            height: 105px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, #00b8db, #0878c5);
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(0, 200, 255, 0.25);
+        }
+
+        .mic.listening {
+            animation: pulse 1.2s infinite;
+            background: #e74c3c;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(231,76,60,0.6); }
+            70% { box-shadow: 0 0 0 22px rgba(231,76,60,0); }
+            100% { box-shadow: 0 0 0 0 rgba(231,76,60,0); }
+        }
+
+        #status {
+            margin-top: 14px;
+            color: #8deaff;
+            font-size: 14px;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+
+        button.action {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            background: #087eaa;
+            color: white;
+        }
+
+        button.action:hover {
+            background: #0ba9d5;
+        }
+
+        button.stop {
+            background: #a83d48;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .input-area input {
+            flex: 1;
+        }
+
+        .input-area button {
+            padding: 0 22px;
+            border: none;
+            border-radius: 9px;
+            background: #00a6c9;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .conversation {
+            background: #081a2b;
+            border: 1px solid #244760;
+            border-radius: 12px;
+            padding: 18px;
+            min-height: 180px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .conversation h3 {
+            color: #42d9ff;
+            margin-bottom: 15px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 9px;
+            margin-bottom: 12px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .user-message {
+            background: #123b59;
+            border-left: 4px solid #42d9ff;
+        }
+
+        .assistant-message {
+            background: #173c35;
+            border-left: 4px solid #40d6a0;
+        }
+
+        .message strong {
+            display: block;
+            margin-bottom: 5px;
+            color: #8deaff;
+        }
+
+        .examples {
+            margin-top: 22px;
+        }
+
+        .examples h3 {
+            color: #42d9ff;
+            margin-bottom: 12px;
+        }
+
+        .examples p {
+            color: #c0d4e2;
+            line-height: 1.9;
+            font-size: 14px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #42d9ff;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .assistant-card {
+                padding: 17px;
+            }
+
+            .input-area {
+                flex-direction: column;
+            }
+
+            .input-area button {
+                padding: 13px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>🎙️ Multilingual Voice Assistant</h1>
+        <p>
+            Ask questions about your vehicle, describe problems,
+            and receive assistance in your preferred language.
+        </p>
+    </div>
+
+    <div class="assistant-card">
+
+        <div class="language-area">
+            <label for="languageSelect">Choose Your Language</label>
+
+            <select id="languageSelect">
+                <option value="en">English</option>
+                <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="te">తెలుగు (Telugu)</option>
+                <option value="ml">മലയാളം (Malayalam)</option>
+                <option value="bn">বাংলা (Bengali)</option>
+                <option value="mr">मराठी (Marathi)</option>
+                <option value="gu">ગુજરાતી (Gujarati)</option>
+                <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
+                <option value="ur">اردو (Urdu)</option>
+                <option value="or">ଓଡ଼ିଆ (Odia)</option>
+                <option value="as">অসমীয়া (Assamese)</option>
+            </select>
+
+            <p class="language-note">
+                Select your language before speaking or typing.
+                Translation requires an internet connection.
+            </p>
+        </div>
+
+        <div class="mic-area">
+            <button class="mic" id="micButton" title="Start speaking">
+                🎤
+            </button>
+            <p id="status">Press the microphone to start speaking.</p>
+        </div>
+
+        <div class="button-row">
+            <button class="action" id="startButton">Start Listening</button>
+            <button class="action stop" id="stopButton">Stop Listening</button>
+            <button class="action" id="stopVoiceButton">Stop Voice</button>
+        </div>
+
+        <div class="input-area">
+            <input
+                type="text"
+                id="messageInput"
+                placeholder="Type your vehicle problem here..."
+            >
+            <button id="sendButton">Send</button>
+        </div>
+
+        <div class="conversation" id="conversation">
+            <h3>Conversation</h3>
+            <p style="color:#9bb5c8;">
+                Your conversation will appear here.
+            </p>
+        </div>
+
+        <div class="examples">
+            <h3>Example Questions</h3>
+            <p>
+                • My car is not starting.<br>
+                • Why is my engine overheating?<br>
+                • My car battery is dead.<br>
+                • Why are my brakes making noise?<br>
+                • My air conditioner is not cooling.
+            </p>
+        </div>
+
+        <a href="/dashboard" class="back-link">← Back to Dashboard</a>
+
+    </div>
+</div>
+
+<script>
+    const languageSelect = document.getElementById("languageSelect");
+    const micButton = document.getElementById("micButton");
+    const startButton = document.getElementById("startButton");
+    const stopButton = document.getElementById("stopButton");
+    const stopVoiceButton = document.getElementById("stopVoiceButton");
+    const sendButton = document.getElementById("sendButton");
+    const messageInput = document.getElementById("messageInput");
+    const conversation = document.getElementById("conversation");
+    const statusText = document.getElementById("status");
+
+    const languageLocales = {
+        en: "en-IN",
+        kn: "kn-IN",
+        hi: "hi-IN",
+        ta: "ta-IN",
+        te: "te-IN",
+        ml: "ml-IN",
+        bn: "bn-IN",
+        mr: "mr-IN",
+        gu: "gu-IN",
+        pa: "pa-IN",
+        ur: "ur-IN",
+        or: "or-IN",
+        as: "as-IN"
+    };
+
+    let recognition = null;
+    let listening = false;
+
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function selectedLanguage() {
+        return languageSelect.value;
+    }
+
+    function addMessage(sender, message, type) {
+        const emptyMessage = conversation.querySelector("p");
+        if (emptyMessage) {
+            emptyMessage.remove();
+        }
+
+        const messageBox = document.createElement("div");
+        messageBox.className = "message " + type;
+
+        const heading = document.createElement("strong");
+        heading.textContent = sender;
+
+        const content = document.createElement("div");
+        content.textContent = message;
+
+        messageBox.appendChild(heading);
+        messageBox.appendChild(content);
+
+        conversation.appendChild(messageBox);
+        conversation.scrollTop = conversation.scrollHeight;
+    }
+
+    function speakResponse(message) {
+        if (!("speechSynthesis" in window)) {
+            statusText.textContent =
+                "Text-to-speech is not supported in this browser.";
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+
+        const speech = new SpeechSynthesisUtterance(message);
+        const locale = languageLocales[selectedLanguage()];
+
+        speech.lang = locale;
+
+        const voices = window.speechSynthesis.getVoices();
+
+        const matchingVoice = voices.find(voice =>
+            voice.lang.toLowerCase() === locale.toLowerCase()
+        );
+
+        if (matchingVoice) {
+            speech.voice = matchingVoice;
+        } else {
+            const languagePrefix = selectedLanguage().toLowerCase();
+
+            const alternativeVoice = voices.find(voice =>
+                voice.lang.toLowerCase().startsWith(languagePrefix)
+            );
+
+            if (alternativeVoice) {
+                speech.voice = alternativeVoice;
+            } else {
+                statusText.textContent =
+                    "Reply displayed. A spoken voice for this language may not be installed.";
+            }
+        }
+
+        speech.onend = function () {
+            if (!listening) {
+                statusText.textContent = "Ready for your next question.";
+            }
+        };
+
+        speech.onerror = function () {
+            statusText.textContent =
+                "Text reply is available, but speech playback failed.";
+        };
+
+        window.speechSynthesis.speak(speech);
+    }
+
+    async function sendMessage(message) {
+        message = message.trim();
+
+        if (!message) {
+            statusText.textContent = "Please enter or speak a question.";
+            return;
+        }
+
+        const language = selectedLanguage();
+
+        addMessage("You", message, "user-message");
+
+        messageInput.value = "";
+        statusText.textContent = "Processing your question...";
+
+        sendButton.disabled = true;
+
+        try {
+            const response = await fetch("/api/voice-assistant", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    message: message,
+                    language: language
+                })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                const errorMessage =
+                    data.response || "Unable to process your request.";
+
+                addMessage("Assistant", errorMessage, "assistant-message");
+                statusText.textContent = "Request could not be completed.";
+                speakResponse(errorMessage);
+                return;
+            }
+
+            addMessage(
+                "Assistant",
+                data.response,
+                "assistant-message"
+            );
+
+            statusText.textContent = "Response received.";
+
+            speakResponse(data.response);
+
+            if (data.action === "navigate" && data.route) {
+                statusText.textContent = "Opening the requested page...";
+                setTimeout(function () {
+                    window.location.href = data.route;
+                }, 1800);
+            }
+
+        } catch (error) {
+            console.error("Voice Assistant Error:", error);
+
+            const errorMessage =
+                "Unable to connect to the server. Please check that the Flask application is running and try again.";
+
+            addMessage("Assistant", errorMessage, "assistant-message");
+            statusText.textContent = "Connection error.";
+        } finally {
+            sendButton.disabled = false;
+        }
+    }
+
+    function setupRecognition() {
+        if (!SpeechRecognition) {
+            statusText.textContent =
+                "Speech recognition is not supported. Please use Chrome or Edge, or type your question.";
+            micButton.disabled = true;
+            startButton.disabled = true;
+            return;
+        }
+
+        recognition = new SpeechRecognition();
+
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = function () {
+            listening = true;
+            micButton.classList.add("listening");
+            statusText.textContent =
+                "Listening in " +
+                languageSelect.options[languageSelect.selectedIndex].text;
+        };
+
+        recognition.onresult = function (event) {
+            const spokenText =
+                event.results[0][0].transcript;
+
+            messageInput.value = spokenText;
+            sendMessage(spokenText);
+        };
+
+        recognition.onerror = function (event) {
+            console.error("Speech recognition error:", event.error);
+
+            if (event.error === "not-allowed") {
+                statusText.textContent =
+                    "Microphone permission denied. Allow microphone access in your browser.";
+            } else if (event.error === "no-speech") {
+                statusText.textContent =
+                    "No speech detected. Please try speaking again.";
+            } else {
+                statusText.textContent =
+                    "Speech recognition error: " + event.error;
+            }
+        };
+
+        recognition.onend = function () {
+            listening = false;
+            micButton.classList.remove("listening");
+
+            if (statusText.textContent === "Listening...") {
+                statusText.textContent = "Ready for your next question.";
+            }
+        };
+    }
+
+    function startListening() {
+        if (!recognition) {
+            setupRecognition();
+        }
+
+        if (!recognition) {
+            return;
+        }
+
+        recognition.lang = languageLocales[selectedLanguage()];
+
+        try {
+            recognition.start();
+            statusText.textContent = "Listening...";
+        } catch (error) {
+            statusText.textContent =
+                "Microphone is already active. Please try again.";
+        }
+    }
+
+    function stopListening() {
+        if (recognition && listening) {
+            recognition.stop();
+        }
+
+        listening = false;
+        micButton.classList.remove("listening");
+        statusText.textContent = "Listening stopped.";
+    }
+
+    startButton.addEventListener("click", startListening);
+    micButton.addEventListener("click", startListening);
+
+    stopButton.addEventListener("click", stopListening);
+
+    stopVoiceButton.addEventListener("click", function () {
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+            statusText.textContent = "Voice playback stopped.";
+        }
+    });
+
+    sendButton.addEventListener("click", function () {
+        sendMessage(messageInput.value);
+    });
+
+    messageInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+            sendMessage(messageInput.value);
+        }
+    });
+
+    languageSelect.addEventListener("change", function () {
+        if (recognition && listening) {
+            stopListening();
+        }
+
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
+
+        statusText.textContent =
+            "Language changed to " +
+            languageSelect.options[languageSelect.selectedIndex].text;
+    });
+
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.getVoices();
+    }
+
+    setupRecognition();
+</script>
+
+</body>
+</html>

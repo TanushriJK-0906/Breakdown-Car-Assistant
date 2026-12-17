@@ -1,0 +1,13 @@
+train: train/images
+val: valid/images
+test: ../test/images
+
+nc: 18
+names: ['Airbag Indicator Light', 'Anti-lock Braking System -ABS- Warning Light', 'Automatic Shift Lock or Engine Start Indicator Light', 'Battery Alert Light', 'Brake Warning Light', 'Engine Temperature Warning Light', 'Engine Warning Light -Check Engine Light-', 'Fog Lamp Indicator Light', 'Lane Departure Warning Light', 'Low Fuel Indicator Light', 'Oil Pressure Warning Light', 'Seat Belt Reminder Light', 'Security Indicator Light', 'Tire Pressure Warning Light', 'Traction Control Light', 'Traction Control Malfunction Light', 'Transmission Temperature Warning Light', 'Washer Fluid Indicator Light']
+
+roboflow:
+  workspace: new-workspace-mzdr9
+  project: car-dashboard-dataset-grp5l
+  version: 2
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/new-workspace-mzdr9/car-dashboard-dataset-grp5l/dataset/2

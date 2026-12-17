@@ -1,0 +1,13 @@
+train: ../train/images
+val: ../valid/images
+test: ../test/images
+
+nc: 19
+names: ['Anti Lock Braking System', 'Auto Shift Lock', 'Brake Warning Light', 'Braking System Issue', 'Charging System Issue', 'Check Engine', 'Electronic Stability Problem -ESP-', 'Engine Overheating Warning', 'Engine Overheating Warning Light', 'Fog Lamp Indicator', 'Lane Departure', 'Low Engine Oil Warning Light', 'Low Fuel', 'Low Tire Pressure Warning Light', 'Master warning light', 'SRS-Airbag', 'Seat Belt', 'Traction Control', 'Washer Fluid']
+
+roboflow:
+  workspace: elmello
+  project: car_dashboard_warning_icons-ywqdx
+  version: 1
+  license: CC BY 4.0
+  url: https://universe.roboflow.com/elmello/car_dashboard_warning_icons-ywqdx/dataset/1

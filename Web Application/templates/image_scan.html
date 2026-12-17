@@ -1,0 +1,737 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Image Scanning | Breakdown Car Assistant</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            color: #e5edff;
+            background:
+                radial-gradient(circle at 80% 10%, rgba(37, 99, 235, 0.16), transparent 30%),
+                radial-gradient(circle at 10% 90%, rgba(14, 165, 233, 0.08), transparent 30%),
+                linear-gradient(135deg, #071426, #0b1930 55%, #101e38);
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            padding: 30px 18px;
+            background: rgba(5, 16, 34, 0.92);
+            border-right: 1px solid rgba(148, 163, 184, 0.12);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0 12px 35px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #2563eb, #0ea5e9);
+            color: white;
+            font-size: 19px;
+        }
+
+        .brand h2 {
+            font-size: 15px;
+            font-weight: 800;
+            color: #f8fafc;
+            line-height: 1.4;
+        }
+
+        .brand span {
+            display: block;
+            font-size: 10px;
+            color: #8295b5;
+            font-weight: 500;
+            letter-spacing: 1px;
+        }
+
+        .nav-label {
+            color: #64748b;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            padding: 0 13px;
+            margin-bottom: 13px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            text-decoration: none;
+            color: #94a8c5;
+            font-size: 13px;
+            font-weight: 500;
+            padding: 13px 14px;
+            border-radius: 9px;
+            margin-bottom: 5px;
+            transition: 0.2s;
+        }
+
+        .nav-link i {
+            width: 18px;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        .nav-link:hover {
+            background: rgba(37, 99, 235, 0.12);
+            color: #ffffff;
+        }
+
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.25), rgba(37, 99, 235, 0.07));
+            color: #60a5fa;
+            border-left: 3px solid #3b82f6;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 38px 45px;
+            max-width: 1600px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .breadcrumb {
+            color: #8194b2;
+            font-size: 12px;
+        }
+
+        .breadcrumb span {
+            color: #60a5fa;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            color: #86efac;
+            background: rgba(34, 197, 94, 0.08);
+            border: 1px solid rgba(34, 197, 94, 0.18);
+            padding: 9px 13px;
+            border-radius: 20px;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #22c55e;
+        }
+
+        .page-heading {
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            color: #60a5fa;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            color: #f8fafc;
+            font-size: clamp(25px, 3vw, 34px);
+            font-weight: 800;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: #94a8c5;
+            font-size: 13px;
+            line-height: 1.8;
+            max-width: 700px;
+        }
+
+        .card {
+            background: linear-gradient(145deg, rgba(20, 39, 68, 0.94), rgba(12, 28, 52, 0.96));
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            border-radius: 15px;
+            padding: 27px;
+            margin-bottom: 24px;
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .card-icon {
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(37, 99, 235, 0.16);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+            border-radius: 11px;
+            font-size: 17px;
+        }
+
+        h2 {
+            font-size: 17px;
+            color: #f1f5f9;
+            font-weight: 700;
+        }
+
+        h3 {
+            font-size: 14px;
+            color: #dbeafe;
+            margin-bottom: 15px;
+        }
+
+        .card-description {
+            font-size: 12px;
+            color: #8da2c0;
+            margin-top: 5px;
+        }
+
+        .upload-area {
+            border: 1px dashed rgba(96, 165, 250, 0.45);
+            background: rgba(37, 99, 235, 0.055);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .upload-icon {
+            font-size: 34px;
+            color: #60a5fa;
+            margin-bottom: 14px;
+        }
+
+        .upload-area p {
+            color: #a9bad2;
+            font-size: 12px;
+            margin-bottom: 16px;
+        }
+
+        input[type="file"] {
+            display: block;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 8px;
+            background: rgba(5, 16, 34, 0.65);
+            color: #cbd5e1;
+            font-family: inherit;
+            font-size: 12px;
+        }
+
+        input[type="file"]::file-selector-button {
+            background: #1d4ed8;
+            color: white;
+            border: none;
+            padding: 9px 13px;
+            border-radius: 6px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+
+        button {
+            background: linear-gradient(135deg, #2563eb, #0ea5e9);
+            color: white;
+            border: none;
+            padding: 13px 23px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(37, 99, 235, 0.25);
+        }
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .scan-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .error {
+            color: #fca5a5;
+            background: rgba(220, 38, 38, 0.1);
+            border: 1px solid rgba(248, 113, 113, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 17px;
+            font-size: 12px;
+        }
+
+        .warning {
+            background: rgba(245, 158, 11, 0.08);
+            padding: 15px;
+            border-radius: 9px;
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            font-size: 12px;
+            line-height: 1.7;
+            margin-top: 20px;
+        }
+
+        .result-count {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #93c5fd;
+            background: rgba(37, 99, 235, 0.12);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            padding: 9px 13px;
+            border-radius: 8px;
+            font-size: 12px;
+            margin-bottom: 22px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 0.7fr;
+            gap: 25px;
+        }
+
+        .result-image {
+            width: 100%;
+            display: block;
+            border-radius: 11px;
+            border: 1px solid rgba(148, 163, 184, 0.16);
+            background: #071426;
+        }
+
+        .image-panel {
+            background: rgba(5, 16, 34, 0.45);
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .detection-list {
+            background: rgba(5, 16, 34, 0.3);
+            padding: 8px 14px;
+            border-radius: 10px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+        }
+
+        .detection {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+            color: #cbd5e1;
+            font-size: 12px;
+        }
+
+        .detection:last-child {
+            border-bottom: none;
+        }
+
+        .confidence {
+            color: #60a5fa;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .no-detections {
+            color: #94a3b8;
+            font-size: 12px;
+            padding: 15px 0;
+            line-height: 1.7;
+        }
+
+        .chatbot-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: #60a5fa;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            margin-top: 20px;
+            transition: 0.2s;
+        }
+
+        .chatbot-link:hover {
+            color: #93c5fd;
+            gap: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #647b9b;
+            font-size: 10px;
+            padding: 20px 0;
+        }
+
+        @media(max-width: 900px) {
+            .sidebar {
+                width: 210px;
+            }
+
+            .main {
+                margin-left: 210px;
+                padding: 30px 25px;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 650px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+                padding: 15px;
+            }
+
+            .brand {
+                padding-bottom: 15px;
+            }
+
+            .nav-label {
+                display: none;
+            }
+
+            .sidebar nav {
+                display: flex;
+                overflow-x: auto;
+                gap: 5px;
+            }
+
+            .nav-link {
+                flex-shrink: 0;
+                padding: 10px;
+                font-size: 11px;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 25px 16px;
+            }
+
+            .card {
+                padding: 19px;
+            }
+
+            .upload-area {
+                padding: 20px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">
+            <i class="fas fa-car"></i>
+        </div>
+
+        <h2>
+            BREAKDOWN CAR
+            <span>ASSISTANT</span>
+        </h2>
+    </div>
+
+    <div class="nav-label">MAIN MENU</div>
+
+    <nav>
+        <a href="/dashboard" class="nav-link">
+            <i class="fas fa-th-large"></i>
+            Dashboard
+        </a>
+
+        <a href="/predict" class="nav-link">
+            <i class="fas fa-brain"></i>
+            AI Fault Prediction
+        </a>
+
+        <a href="/chatbot" class="nav-link">
+            <i class="fas fa-robot"></i>
+            AI Repair Chatbot
+        </a>
+
+        <a href="/analytics" class="nav-link">
+            <i class="fas fa-chart-line"></i>
+            Analytics
+        </a>
+
+        <a href="/image-scan" class="nav-link active">
+            <i class="fas fa-camera"></i>
+            Image Scanning
+        </a>
+
+        <a href="/obd" class="nav-link">
+            <i class="fas fa-car-battery"></i>
+            OBD Diagnostics
+        </a>
+
+        <a href="/sensors" class="nav-link">
+            <i class="fas fa-gauge-high"></i>
+            Sensor Monitoring
+        </a>
+
+        <a href="/reports" class="nav-link">
+            <i class="fas fa-file-alt"></i>
+            Reports
+        </a>
+
+        <a href="/mechanics" class="nav-link">
+            <i class="fas fa-wrench"></i>
+            Find Mechanics
+        </a>
+    </nav>
+
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div class="breadcrumb">
+            Dashboard / <span>Image Scanning</span>
+        </div>
+
+        <div class="status">
+            <span class="status-dot"></span>
+            Computer Vision Module
+        </div>
+    </div>
+
+    <section class="page-heading">
+        <div class="eyebrow">COMPUTER VISION</div>
+
+        <h1>Dashboard Warning Scanner</h1>
+
+        <p class="subtitle">
+            Upload a vehicle dashboard image to identify warning lights
+            using our trained YOLOv8 Computer Vision model.
+        </p>
+    </section>
+
+    <section class="card">
+
+        <div class="card-heading">
+            <div class="card-icon">
+                <i class="fas fa-cloud-arrow-up"></i>
+            </div>
+
+            <div>
+                <h2>Upload Dashboard Image</h2>
+                <p class="card-description">
+                    Select an image to scan for dashboard warning indicators.
+                </p>
+            </div>
+        </div>
+
+        {% if not cv_available %}
+            <p class="warning">
+                <i class="fas fa-triangle-exclamation"></i>
+                Computer Vision model unavailable:
+                {{ cv_error }}
+            </p>
+        {% endif %}
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <div class="upload-area">
+                <div class="upload-icon">
+                    <i class="fas fa-image"></i>
+                </div>
+
+                <h3>Select Dashboard Image</h3>
+
+                <p>
+                    Supported formats: PNG, JPG, JPEG and WEBP
+                </p>
+
+                <input
+                    type="file"
+                    name="dashboard_image"
+                    accept=".png,.jpg,.jpeg,.webp"
+                    required
+                >
+            </div>
+
+            <button
+                type="submit"
+                class="scan-button"
+                {% if not cv_available %}disabled{% endif %}
+            >
+                <i class="fas fa-magnifying-glass"></i>
+                Scan Warning Lights
+            </button>
+
+        </form>
+
+        {% if error_message %}
+            <p class="error">
+                <i class="fas fa-circle-exclamation"></i>
+                {{ error_message }}
+            </p>
+        {% endif %}
+
+    </section>
+
+    {% if scan_result %}
+
+    <section class="card">
+
+        <div class="card-heading">
+            <div class="card-icon">
+                <i class="fas fa-list-check"></i>
+            </div>
+
+            <div>
+                <h2>Detection Results</h2>
+                <p class="card-description">
+                    Results generated by the YOLOv8 warning light detection model.
+                </p>
+            </div>
+        </div>
+
+        <div class="result-count">
+            <i class="fas fa-crosshairs"></i>
+            Total detections: {{ scan_result.count }}
+        </div>
+
+        <div class="result-grid">
+
+            <div>
+                <h3>Scanned Dashboard Image</h3>
+
+                <div class="image-panel">
+                    <img
+                        class="result-image"
+                        src="{{ scan_result.image_url }}"
+                        alt="Detected dashboard warning lights"
+                    >
+                </div>
+            </div>
+
+            <div>
+                <h3>Detected Warning Lights</h3>
+
+                <div class="detection-list">
+
+                    {% if scan_result.detections %}
+
+                        {% for item in scan_result.detections %}
+
+                            <div class="detection">
+
+                                <span>
+                                    <i class="fas fa-circle-dot"
+                                       style="color:#60a5fa;margin-right:8px;"></i>
+                                    {{ item.name }}
+                                </span>
+
+                                <span class="confidence">
+                                    {{ item.confidence }}%
+                                </span>
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <p class="no-detections">
+                            <i class="fas fa-circle-info"></i>
+                            No warning lights detected in this image.
+                            Try uploading a clearer dashboard image.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="warning">
+            <i class="fas fa-triangle-exclamation"></i>
+            These are AI predictions, not confirmed vehicle diagnoses.
+            Consult a qualified mechanic for safety-critical warnings.
+        </div>
+
+        <a href="/chatbot" class="chatbot-link">
+            <i class="fas fa-robot"></i>
+            Ask AI Repair Chatbot about this scan
+            <i class="fas fa-arrow-right"></i>
+        </a>
+
+    </section>
+
+    {% endif %}
+
+    <footer class="footer">
+        Breakdown Car Assistant | AI-Powered Vehicle Diagnostics
+    </footer>
+
+</main>
+
+</body>
+</html>

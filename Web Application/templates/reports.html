@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Reports | Breakdown Car Assistant</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #080f20;
+            color: #e8eefc;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #ffffff;
+        }
+
+        .subtitle {
+            color: #9baac7;
+            margin-top: 8px;
+        }
+
+        .nav-links a {
+            display: inline-block;
+            text-decoration: none;
+            color: #ffffff;
+            background: #172747;
+            padding: 11px 17px;
+            border-radius: 8px;
+            margin-left: 7px;
+        }
+
+        .nav-links a:hover {
+            background: #2563eb;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card, .panel {
+            background: #111d35;
+            border: 1px solid #233657;
+            border-radius: 13px;
+            padding: 22px;
+        }
+
+        .card h3 {
+            font-size: 14px;
+            color: #9baac7;
+            margin-bottom: 13px;
+        }
+
+        .card h2 {
+            font-size: 27px;
+            color: #60a5fa;
+        }
+
+        .panel {
+            margin-bottom: 25px;
+        }
+
+        .panel h2 {
+            font-size: 20px;
+            margin-bottom: 18px;
+        }
+
+        .chart-container {
+            height: 330px;
+            position: relative;
+        }
+
+        .graphs {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .graphs img {
+            width: 100%;
+            border-radius: 9px;
+            margin-top: 12px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 550px;
+        }
+
+        th, td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #293957;
+        }
+
+        th {
+            color: #60a5fa;
+            background: #172747;
+        }
+
+        td {
+            color: #d5def0;
+        }
+
+        .note {
+            background: #172747;
+            border-left: 4px solid #3b82f6;
+            padding: 17px;
+            border-radius: 8px;
+            line-height: 1.7;
+            color: #c7d5ee;
+            margin-bottom: 20px;
+        }
+
+        .error {
+            color: #fca5a5;
+            background: #3b1722;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #71819f;
+            margin-top: 30px;
+            font-size: 13px;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="topbar">
+        <div>
+            <h1>Prediction Reports</h1>
+            <p class="subtitle">Vehicle complaint forecasting and model performance</p>
+        </div>
+
+        <div class="nav-links">
+            <a href="/dashboard">Dashboard</a>
+            <a href="/analytics">Analytics</a>
+        </div>
+    </div>
+
+    {% if reports_error %}
+        <div class="error">
+            Unable to load prediction reports: {{ reports_error }}
+        </div>
+    {% endif %}
+
+    <div class="cards">
+        <div class="card">
+            <h3>Forecast Period</h3>
+            <h2>{{ predictions|length }} Months</h2>
+        </div>
+
+        <div class="card">
+            <h3>Random Forest Recursive MAPE</h3>
+            <h2>{{ "%.2f"|format(metrics.get('recursive_mape', 0)|float) }}%</h2>
+        </div>
+
+        <div class="card">
+            <h3>Baseline Recursive MAPE</h3>
+            <h2>{{ "%.2f"|format(metrics.get('baseline_mape', 0)|float) }}%</h2>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Monthly Predicted Vehicle Complaints</h2>
+
+        <div class="chart-container">
+            <canvas id="predictionChart"></canvas>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Model Performance Comparison</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Evaluation Metric</th>
+                        <th>Random Forest</th>
+                        <th>Previous-Year Baseline</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>One-Step MAE</td>
+                        <td>{{ "%.2f"|format(metrics.get('one_step_mae', 0)|float) }}</td>
+                        <td>{{ "%.2f"|format(metrics.get('one_step_baseline_mae', 0)|float) }}</td>
+                    </tr>
+
+                    <tr>
+                        <td>One-Step RMSE</td>
+                        <td>{{ "%.2f"|format(metrics.get('one_step_rmse', 0)|float) }}</td>
+                        <td>{{ "%.2f"|format(metrics.get('one_step_baseline_rmse', 0)|float) }}</td>
+                    </tr>
+
+                    <tr>
+                        <td>One-Step MAPE</td>
+                        <td>{{ "%.2f"|format(metrics.get('one_step_mape', 0)|float) }}%</td>
+                        <td>{{ "%.2f"|format(metrics.get('one_step_baseline_mape', 0)|float) }}%</td>
+                    </tr>
+
+                    <tr>
+                        <td>Recursive MAE</td>
+                        <td>{{ "%.2f"|format(metrics.get('recursive_mae', 0)|float) }}</td>
+                        <td>{{ "%.2f"|format(metrics.get('baseline_mae', 0)|float) }}</td>
+                    </tr>
+
+                    <tr>
+                        <td>Recursive RMSE</td>
+                        <td>{{ "%.2f"|format(metrics.get('recursive_rmse', 0)|float) }}</td>
+                        <td>{{ "%.2f"|format(metrics.get('baseline_rmse', 0)|float) }}</td>
+                    </tr>
+
+                    <tr>
+                        <td>Recursive MAPE</td>
+                        <td>{{ "%.2f"|format(metrics.get('recursive_mape', 0)|float) }}%</td>
+                        <td>{{ "%.2f"|format(metrics.get('baseline_mape', 0)|float) }}%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="panel">
+        <h2>Monthly Forecast Values</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Predicted Complaints</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in predictions %}
+                    <tr>
+                        <td>{{ item.month }}</td>
+                        <td>{{ "{:,.0f}".format(item.predicted_complaints|float) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="graphs">
+        <div class="panel">
+            <h2>Future Complaint Prediction</h2>
+            <img src="/reports/graphs/complaint_prediction_graph.png"
+                 alt="Future complaint prediction graph">
+        </div>
+
+        <div class="panel">
+            <h2>Recursive Model Validation</h2>
+            <img src="/reports/graphs/recursive_validation_graph.png"
+                 alt="Recursive model validation graph">
+        </div>
+    </div>
+
+    <div class="note">
+        <strong>Forecast period:</strong> January 2025 to December 2025.
+        These predictions were generated using historical data available through
+        December 2024. They are not forecasts from the current date.
+
+        <br><br>
+
+        <strong>Dataset limitation:</strong> The model uses US NHTSA vehicle
+        complaint records. These results represent reported complaint patterns,
+        not actual vehicle failure rates, and are not specific to Indian vehicles.
+    </div>
+
+    <div class="footer">
+        Breakdown Car Assistant | Prediction Reports
+    </div>
+
+</div>
+
+<script type="application/json" id="predictionData">{{ predictions | tojson }}</script>
+<script>
+    const predictionData = JSON.parse(
+        document.getElementById("predictionData").textContent
+    );
+
+    const months = predictionData.map(item => item.month);
+    const complaintValues = predictionData.map(
+        item => Number(item.predicted_complaints)
+    );
+
+    const ctx = document.getElementById("predictionChart");
+
+    new Chart(ctx, {
+        type: "line",
+
+        data: {
+            labels: months,
+
+            datasets: [{
+                label: "Predicted Complaints",
+                data: complaintValues,
+                borderColor: "#60a5fa",
+                backgroundColor: "rgba(96, 165, 250, 0.15)",
+                borderWidth: 3,
+                fill: true,
+                tension: 0.35
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "#e8eefc"
+                    }
+                }
+            },
+
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#9baac7"
+                    },
+                    grid: {
+                        color: "#233657"
+                    }
+                },
+
+                y: {
+                    beginAtZero: false,
+                    ticks: {
+                        color: "#9baac7"
+                    },
+                    grid: {
+                        color: "#233657"
+                    },
+                    title: {
+                        display: true,
+                        text: "Predicted Complaints",
+                        color: "#e8eefc"
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+</body>
+</html>

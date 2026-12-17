@@ -1,0 +1,65 @@
+timestamp,cycle,scenario,rpm,speed,engine_temperature,battery_voltage,engine_load,vehicle_status,alerts,possible_faults
+2026-11-19 23:51:56,1,HIGH ENGINE LOAD,4989.0,113.0,91.4,13.72,100.0,WARNING,"[{""sensor"": ""Engine Load"", ""severity"": ""MEDIUM"", ""message"": ""Engine is operating under very high load.""}]","[""Possible excessive engine load or mechanical resistance.""]"
+2026-11-19 23:51:59,2,HIGH ENGINE LOAD,5256.0,80.0,95.9,13.39,98.0,WARNING,"[{""sensor"": ""Engine Load"", ""severity"": ""MEDIUM"", ""message"": ""Engine is operating under very high load.""}]","[""Possible excessive engine load or mechanical resistance.""]"
+2026-11-19 23:52:02,3,OVERHEATING,1567.0,52.0,115.4,12.91,74.0,HIGH RISK,"[{""sensor"": ""Engine Temperature"", ""severity"": ""HIGH"", ""message"": ""Engine overheating detected.""}]","[""Possible cooling system problem.""]"
+2026-11-19 23:52:05,4,NORMAL,1774.0,33.0,87.8,12.92,52.0,NORMAL,[],[]
+2026-11-19 23:52:08,5,NORMAL,3242.0,56.0,93.9,12.89,69.0,NORMAL,[],[]
+2026-11-19 23:52:11,6,NORMAL,2342.0,86.0,88.3,12.95,58.0,NORMAL,[],[]
+2026-11-19 23:52:14,7,NORMAL,3210.0,89.0,95.5,14.24,28.0,NORMAL,[],[]
+2026-11-19 23:52:17,8,HIGH ENGINE LOAD,5679.0,79.0,99.7,14.24,96.0,WARNING,"[{""sensor"": ""Engine Load"", ""severity"": ""MEDIUM"", ""message"": ""Engine is operating under very high load.""}]","[""Possible excessive engine load or mechanical resistance.""]"
+2026-11-19 23:52:20,9,LOW BATTERY,2990.0,3.0,90.5,11.52,27.0,HIGH RISK,"[{""sensor"": ""Battery Voltage"", ""severity"": ""HIGH"", ""message"": ""Battery voltage is too low.""}]","[""Possible weak battery or charging system problem.""]"
+2026-11-19 23:52:23,10,NORMAL,3183.0,73.0,94.6,13.72,47.0,NORMAL,[],[]
+2026-11-19 23:52:26,11,HIGH ENGINE LOAD,4804.0,51.0,96.2,14.01,95.0,WARNING,"[{""sensor"": ""Engine Load"", ""severity"": ""MEDIUM"", ""message"": ""Engine is operating under very high load.""}]","[""Possible excessive engine load or mechanical resistance.""]"
+2026-11-19 23:52:29,12,LOW BATTERY,2208.0,19.0,97.8,10.9,50.0,HIGH RISK,"[{""sensor"": ""Battery Voltage"", ""severity"": ""HIGH"", ""message"": ""Battery voltage is too low.""}]","[""Possible weak battery or charging system problem.""]"
+2026-11-19 23:52:32,13,NORMAL,2273.0,95.0,89.7,12.66,27.0,NORMAL,[],[]
+2026-11-19 23:53:54,1,HIGH ENGINE LOAD,5689.0,84.0,94.8,12.52,96.0,WARNING,"[{""sensor"": ""Engine Load"", ""severity"": ""MEDIUM"", ""message"": ""Engine is operating under very high load.""}]","[""Possible excessive engine load or mechanical resistance.""]"
+2026-11-19 23:53:57,2,LOW BATTERY,1081.0,18.0,93.4,11.52,25.0,HIGH RISK,"[{""sensor"": ""Battery Voltage"", ""severity"": ""HIGH"", ""message"": ""Battery voltage is too low.""}]","[""Possible weak battery or charging system problem.""]"
+2026-11-19 23:54:00,3,OVERHEATING,2310.0,30.0,112.3,13.54,63.0,HIGH RISK,"[{""sensor"": ""Engine Temperature"", ""severity"": ""HIGH"", ""message"": ""Engine overheating detected.""}]","[""Possible cooling system problem.""]"
+2026-11-19 23:54:03,4,HIGH ENGINE LOAD,3740.0,58.0,90.9,13.65,99.0,WARNING,"[{""sensor"": ""Engine Load"", ""severity"": ""MEDIUM"", ""message"": ""Engine is operating under very high load.""}]","[""Possible excessive engine load or mechanical resistance.""]"
+2026-11-19 23:54:06,5,LOW BATTERY,2693.0,55.0,97.3,11.31,27.0,HIGH RISK,"[{""sensor"": ""Battery Voltage"", ""severity"": ""HIGH"", ""message"": ""Battery voltage is too low.""}]","[""Possible weak battery or charging system problem.""]"
+2026-11-19 23:54:09,6,LOW BATTERY,2934.0,5.0,92.4,11.19,61.0,HIGH RISK,"[{""sensor"": ""Battery Voltage"", ""severity"": ""HIGH"", ""message"": ""Battery voltage is too low.""}]","[""Possible weak battery or charging system problem.""]"
+2026-11-19 23:54:12,7,NORMAL,2782.0,71.0,90.1,13.79,55.0,NORMAL,[],[]
+2026-11-19 23:54:15,8,OVERHEATING,3142.0,21.0,117.5,13.64,79.0,HIGH RISK,"[{""sensor"": ""Engine Temperature"", ""severity"": ""HIGH"", ""message"": ""Engine overheating detected.""}]","[""Possible cooling system problem.""]"
+2026-11-19 23:54:18,9,NORMAL,3086.0,49.0,87.3,14.18,48.0,NORMAL,[],[]
+2026-11-19 23:54:21,10,HIGH ENGINE LOAD,5170.0,52.0,91.9,12.52,99.0,WARNING,"[{""sensor"": ""Engine Load"", ""severity"": ""MEDIUM"", ""message"": ""Engine is operating under very high load.""}]","[""Possible excessive engine load or mechanical resistance.""]"
+2026-11-21 17:14:04,1,NORMAL,1640.0,44.0,95.0,12.72,49.0,NORMAL,[],[]
+2026-11-21 17:14:20,2,NORMAL,2842.0,34.0,94.0,13.2,53.0,NORMAL,[],[]
+2026-11-21 17:15:23,3,NORMAL,1991.0,40.0,95.8,13.54,62.0,NORMAL,[],[]
+2026-11-21 17:15:26,4,OVERHEATING,1687.0,79.0,118.3,14.45,47.0,HIGH RISK,"[{""sensor"": ""Engine Temperature"", ""severity"": ""HIGH"", ""message"": ""Engine overheating detected.""}]","[""Possible cooling system problem.""]"
+2026-11-21 17:17:13,5,NORMAL,3081.0,40.0,91.6,13.05,37.0,NORMAL,[],[]
+2026-11-21 17:18:18,1,LOW BATTERY,2872.0,40.0,96.2,11.66,56.0,HIGH RISK,"[{""sensor"": ""Battery Voltage"", ""severity"": ""HIGH"", ""message"": ""Battery voltage is too low.""}]","[""Possible weak battery or charging system problem.""]"
+2026-11-21 17:19:35,2,NORMAL,2538.0,64.0,91.5,13.47,36.0,NORMAL,[],[]
+2026-11-21 17:23:50,1,LOW BATTERY,1552.0,6.0,94.1,10.5,60.0,HIGH RISK,"[{""sensor"": ""Battery Voltage"", ""severity"": ""HIGH"", ""message"": ""Battery voltage is too low.""}]","[""Possible weak battery or charging system problem.""]"
+2026-11-21 17:29:41,1,OVERHEATING,1568.0,32.0,106.8,13.41,47.0,WARNING,"[{""sensor"": ""Engine Temperature"", ""severity"": ""MEDIUM"", ""message"": ""Engine temperature is higher than normal.""}]","[""Check coolant level and radiator.""]"
+2026-11-21 17:39:30,1,NORMAL,2709.0,75.0,94.3,13.93,29.0,NORMAL,[],[]
+2026-11-21 17:39:41,2,OVERHEATING,2992.0,28.0,111.8,14.34,81.0,HIGH RISK,"[{""sensor"": ""Engine Temperature"", ""severity"": ""HIGH"", ""message"": ""Engine overheating detected.""}]","[""Possible cooling system problem.""]"
+2026-11-21 17:43:38,3,OVERHEATING,2604.0,23.0,118.7,13.19,51.0,HIGH RISK,"[{""sensor"": ""Engine Temperature"", ""severity"": ""HIGH"", ""message"": ""Engine overheating detected.""}]","[""Possible cooling system problem.""]"
+2026-11-22 12:00:16,1,OVERHEATING,3318.0,69.0,108.0,13.0,68.0,WARNING,"[{""sensor"": ""Engine Temperature"", ""severity"": ""MEDIUM"", ""message"": ""Engine temperature is higher than normal.""}]","[""Check coolant level and radiator.""]"
+2026-11-22 12:03:56,1,OVERHEATING,2159.0,59.0,112.0,13.68,65.0,HIGH RISK,"[{""sensor"": ""Engine Temperature"", ""severity"": ""HIGH"", ""message"": ""Engine overheating detected.""}]","[""Possible cooling system problem.""]"
+2026-11-22 12:14:32,1,LOW BATTERY,1504.0,25.0,91.8,11.08,29.0,HIGH RISK,"[{""sensor"": ""Battery Voltage"", ""severity"": ""HIGH"", ""message"": ""Battery voltage is too low.""}]","[""Possible weak battery or charging system problem.""]"
+2026-11-23 10:20:00,1,NORMAL,2132.0,76.0,87.9,12.64,61.0,NORMAL,[],[]
+2026-11-23 12:13:32,2,NORMAL,2659.0,68.0,87.2,12.89,61.0,NORMAL,[],[]
+2026-11-23 12:27:13,1,HIGH ENGINE LOAD,5537.0,64.0,100.8,13.6,95.0,WARNING,"[{""sensor"": ""Engine Temperature"", ""severity"": ""MEDIUM"", ""message"": ""Engine temperature is higher than normal.""}, {""sensor"": ""Engine Load"", ""severity"": ""MEDIUM"", ""message"": ""Engine is operating under very high load.""}]","[""Check coolant level and radiator."", ""Possible excessive engine load or mechanical resistance.""]"
+2026-11-23 12:27:20,2,OVERHEATING,2364.0,51.0,107.8,14.05,45.0,WARNING,"[{""sensor"": ""Engine Temperature"", ""severity"": ""MEDIUM"", ""message"": ""Engine temperature is higher than normal.""}]","[""Check coolant level and radiator.""]"
+2026-11-23 12:27:32,3,NORMAL,2008.0,75.0,87.4,12.71,51.0,NORMAL,[],[]
+2026-11-23 22:53:13,1,LOW BATTERY,2411.0,27.0,90.0,11.42,36.0,HIGH RISK,"[{""sensor"": ""Battery Voltage"", ""severity"": ""HIGH"", ""message"": ""Battery voltage is too low.""}]","[""Possible weak battery or charging system problem.""]"
+2026-11-23 23:00:36,1,NORMAL,1602.0,57.0,97.2,12.77,72.0,NORMAL,[],[]
+2026-11-23 23:13:42,1,NORMAL,2668.0,42.0,88.9,13.72,63.0,NORMAL,[],[]
+2026-11-25 10:09:23,1,NORMAL,2481.0,49.0,97.3,13.88,58.0,NORMAL,[],[]
+2026-11-25 12:45:40,1,HIGH ENGINE LOAD,5281.0,73.0,92.3,13.97,97.0,WARNING,"[{""sensor"": ""Engine Load"", ""severity"": ""MEDIUM"", ""message"": ""Engine is operating under very high load.""}]","[""Possible excessive engine load or mechanical resistance.""]"
+2026-11-25 12:45:49,2,OVERHEATING,3218.0,77.0,110.8,13.83,71.0,HIGH RISK,"[{""sensor"": ""Engine Temperature"", ""severity"": ""HIGH"", ""message"": ""Engine overheating detected.""}]","[""Possible cooling system problem.""]"
+2026-11-30 09:45:15,1,HIGH ENGINE LOAD,5048.0,92.0,101.3,13.42,100.0,WARNING,"[{""sensor"": ""Engine Temperature"", ""severity"": ""MEDIUM"", ""message"": ""Engine temperature is higher than normal.""}, {""sensor"": ""Engine Load"", ""severity"": ""MEDIUM"", ""message"": ""Engine is operating under very high load.""}]","[""Check coolant level and radiator."", ""Possible excessive engine load or mechanical resistance.""]"
+2026-11-30 09:53:28,1,LOW BATTERY,1815.0,9.0,97.5,10.58,63.0,HIGH RISK,"[{""sensor"": ""Battery Voltage"", ""severity"": ""HIGH"", ""message"": ""Battery voltage is too low.""}]","[""Possible weak battery or charging system problem.""]"
+2026-11-30 11:07:45,2,OVERHEATING,1651.0,29.0,111.3,14.22,82.0,HIGH RISK,"[{""sensor"": ""Engine Temperature"", ""severity"": ""HIGH"", ""message"": ""Engine overheating detected.""}]","[""Possible cooling system problem.""]"
+2026-11-30 11:40:40,3,HIGH ENGINE LOAD,3695.0,65.0,95.1,12.64,96.0,WARNING,"[{""sensor"": ""Engine Load"", ""severity"": ""MEDIUM"", ""message"": ""Engine is operating under very high load.""}]","[""Possible excessive engine load or mechanical resistance.""]"
+2026-11-30 11:51:54,4,NORMAL,2364.0,79.0,94.9,14.3,63.0,NORMAL,[],[]
+2026-11-30 11:51:57,5,NORMAL,1882.0,79.0,89.5,13.35,34.0,NORMAL,[],[]
+2026-11-30 11:52:00,6,NORMAL,2188.0,55.0,91.4,14.45,48.0,NORMAL,[],[]
+2026-11-30 13:06:08,7,NORMAL,2375.0,65.0,92.2,12.57,51.0,NORMAL,[],[]
+2026-11-30 13:12:21,8,NORMAL,3009.0,53.0,85.9,13.19,25.0,NORMAL,[],[]
+2026-11-30 13:58:58,9,NORMAL,2410.0,81.0,91.6,13.55,31.0,NORMAL,[],[]
+2026-11-30 14:11:36,10,HIGH ENGINE LOAD,5438.0,111.0,100.5,12.84,98.0,WARNING,"[{""sensor"": ""Engine Temperature"", ""severity"": ""MEDIUM"", ""message"": ""Engine temperature is higher than normal.""}, {""sensor"": ""Engine Load"", ""severity"": ""MEDIUM"", ""message"": ""Engine is operating under very high load.""}]","[""Check coolant level and radiator."", ""Possible excessive engine load or mechanical resistance.""]"
+2026-12-11 01:26:23,1,HIGH ENGINE LOAD,5588.0,55.0,95.5,13.44,100.0,WARNING,"[{""sensor"": ""Engine Load"", ""severity"": ""MEDIUM"", ""message"": ""Engine is operating under very high load.""}]","[""Possible excessive engine load or mechanical resistance.""]"
+2026-12-11 16:31:26,1,NORMAL,1813.0,38.0,94.2,12.76,43.0,NORMAL,[],[]
+2026-12-16 21:27:21,1,NORMAL,2210.0,78.0,91.1,13.63,61.0,NORMAL,[],[]
+2026-12-17 11:42:07,1,LOW BATTERY,1120.0,10.0,93.8,11.65,38.0,HIGH RISK,"[{""sensor"": ""Battery Voltage"", ""severity"": ""HIGH"", ""message"": ""Battery voltage is too low.""}]","[""Possible weak battery or charging system problem.""]"

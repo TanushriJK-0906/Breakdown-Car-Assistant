@@ -1,0 +1,13 @@
+metric,value
+one_step_mae,495.1544320987648
+one_step_rmse,647.3634411765765
+one_step_mape,5.908092130060832
+one_step_baseline_mae,663.0
+one_step_baseline_rmse,821.5511751153018
+one_step_baseline_mape,7.962061566027456
+recursive_mae,504.9936631393282
+recursive_rmse,651.6181147775234
+recursive_mape,5.985485733922472
+baseline_mae,663.0
+baseline_rmse,821.5511751153018
+baseline_mape,7.962061566027456
