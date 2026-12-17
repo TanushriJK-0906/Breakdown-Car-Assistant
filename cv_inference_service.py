@@ -5,6 +5,7 @@ import gc
 import base64
 import threading
 
+
 from pathlib import Path
 from flask import Flask, request, jsonify
 from PIL import Image, ImageOps, UnidentifiedImageError
