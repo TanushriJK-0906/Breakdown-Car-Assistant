@@ -4,3 +4,4 @@ pandas
 scikit-learn
 ultralytics==8.4.215
 opencv-python-headless
+Pillow
