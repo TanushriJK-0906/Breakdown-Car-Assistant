@@ -314,3 +314,5 @@ The system demonstrates how different Artificial Intelligence and Data Science m
 **Project:** Breakdown Car Assistant  
 **Architecture:** Integrated multi-module Flask web application  
 **AI Assistant:** Ollama – Llama 3.2 3B
+#   B r e a k d o w n - C a r - A s s i s t a n t  
+ 
