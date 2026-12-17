@@ -1,318 +1,300 @@
 # 🚗 Breakdown Car Assistant
-### AI-Powered Vehicle Fault Detection and Repair Guidance System
 
-## 1. Project Overview
+## AI-Powered Vehicle Fault Detection and Assistance System
 
-Breakdown Car Assistant is an AI-powered web application designed to help vehicle owners understand possible vehicle problems, identify dashboard warning lights, monitor simulated sensor readings, and find nearby mechanics.
+### 1. Project Overview
 
-The system integrates Artificial Intelligence, Machine Learning, Data Science, Computer Vision, sensor simulation, OBD diagnostics, and a local AI chatbot into one Flask-based web application.
+Breakdown Car Assistant is an AI-powered web application designed to help vehicle owners identify vehicle problems, understand possible faults, and find nearby mechanics.
 
-The project provides preliminary fault guidance and helps users understand when professional mechanical assistance may be required.
+The system integrates Artificial Intelligence, Machine Learning, Data Science, Computer Vision, and Web Development to provide an intelligent vehicle assistance platform.
 
-## 2. Project Objectives
+It analyzes vehicle symptoms, simulated sensor readings, dashboard warning lights, and vehicle complaint data to assist users in understanding potential vehicle problems.
 
-- Predict possible vehicle faults based on reported symptoms.
-- Identify dashboard warning lights using Computer Vision.
-- Monitor simulated vehicle sensor readings.
-- Retrieve information about OBD diagnostic trouble codes.
-- Analyse vehicle complaint data and generate forecasts.
+### 2. Project Objectives
+
+- Identify possible vehicle faults using Machine Learning.
+- Analyze vehicle symptoms and provide fault predictions.
+- Simulate real-time vehicle sensor readings.
+- Detect dashboard warning lights using Computer Vision.
+- Analyze historical vehicle complaint data.
+- Provide an AI-powered repair chatbot.
 - Help users locate nearby mechanics.
-- Provide conversational vehicle repair guidance through a local AI chatbot.
-- Integrate all modules into a single web application.
+- Present vehicle information through an interactive web application.
 
-## 3. Project Team and Module Responsibilities
+### 3. Project Modules
 
-### Member 1 – AI/ML Module
+The project consists of four major modules developed by four team members.
 
-**Objective:** Predict possible vehicle faults based on user-reported symptoms.
+#### Member 1 – AI/ML Model
 
-**Implementation:**
-- Developed a symptom-based vehicle fault prediction system.
-- Used TF-IDF vectorisation and cosine similarity.
-- Integrated an automotive fault dataset.
-- Integrated an SQLite-based OBD diagnostic trouble code database.
-- Implemented symptom prediction and OBD lookup functions.
-- Developed simulated vehicle sensor monitoring.
+**Technologies:** Python, Scikit-learn, TF-IDF, Cosine Similarity, SQLite.
 
-**Key features:**
-- Symptom-based fault prediction.
-- Possible fault ranking with similarity scores.
-- OBD code lookup.
-- Sensor analysis and warning generation.
+Responsibilities:
+- Develop a vehicle fault prediction system.
+- Analyze user-reported vehicle symptoms.
+- Identify possible faulty vehicle components.
+- Use TF-IDF vectorization and cosine similarity for symptom matching.
+- Integrate an OBD Diagnostic Trouble Code (DTC) database.
+- Analyze simulated vehicle sensor readings.
+- Generate possible fault predictions with confidence scores.
 
-**Important files:**
-- `aiml_module.py`
-- `cleaned_car_faults.csv`
-- `automotive_faults (AIML fault prediction).json`
-- `dtc-database/data/dtc_codes.db`
-- `sensor_simulator.py`
+#### Member 2 – Data Science and Analytics
 
-### Member 2 – Data Science and Analytics
+**Technologies:** Python, Pandas, NumPy, Matplotlib, Scikit-learn.
 
-**Objective:** Analyse vehicle complaint data to identify trends and generate forecasts.
+Responsibilities:
+- Process and clean historical vehicle complaint data.
+- Perform exploratory data analysis.
+- Identify common vehicle complaint categories.
+- Analyze complaint trends over different years.
+- Study crash and fire-related complaint patterns.
+- Develop time-series forecasting for future vehicle complaints.
+- Evaluate forecasting performance using MAE, RMSE, and MAPE.
+- Generate analytical insights and visualizations.
 
-**Implementation:**
-- Processed and cleaned the vehicle complaint dataset.
-- Analysed yearly vehicle complaint trends.
-- Examined component-related complaints.
-- Analysed crash and fire-related complaint patterns.
-- Compared manufacturer safety-related complaint information.
-- Developed forecasting models for future complaint trends.
-- Evaluated forecasting performance using error metrics.
+#### Member 3 – Computer Vision
 
-**Dataset details:**
-- 418,804 cleaned records.
-- 17 columns.
-- Complaint data covering 2020–2024.
+**Technologies:** Python, OpenCV, YOLOv8, Ultralytics.
 
-**Key results:**
+Responsibilities:
+- Develop a dashboard warning light detection system.
+- Prepare and process the warning light image dataset.
+- Train a YOLOv8 object detection model.
+- Detect and classify different dashboard warning indicators.
+- Display detected warning lights and confidence scores.
+- Integrate the trained model with the web application.
 
-| Metric | Result |
-|---|---:|
-| MAE | 495.154 |
-| RMSE | 647.363 |
-| MAPE | 5.908% |
-| Baseline MAE | 663 |
+#### Member 4 – Web Application and Integration
 
-**Important files include:**
-- `cleaned_vehicle_complaints.csv`
-- `year_wise_analysis.csv`
-- `advanced_component_analysis.csv`
-- `manufacturer_safety_comparison.csv`
-- `future_complaint_predictions.csv`
-- `prediction_model_metrics.csv`
+**Technologies:** Python, Flask, HTML, CSS, JavaScript, Ollama, Google Maps.
 
-### Member 3 – Computer Vision Module
+Responsibilities:
+- Develop the Flask-based web application.
+- Integrate the AI/ML fault prediction module.
+- Integrate the Computer Vision detection module.
+- Connect the Data Science analytics module.
+- Develop the AI Repair Chatbot.
+- Display vehicle sensor information and fault reports.
+- Implement nearby mechanic search.
+- Integrate map-based mechanic navigation.
+- Develop an interactive dashboard.
 
-**Objective:** Identify vehicle dashboard warning lights using image recognition.
+### 4. Technologies Used
 
-**Implementation:**
-- Prepared an expanded dashboard warning-light image dataset.
-- Developed a YOLOv8-based object detection model.
-- Trained and tested the model using CPU execution.
-- Integrated image scanning into the Flask web application.
-- Implemented warning-light detection and annotated image output.
-
-**Dataset details:**
-
-| Category | Images |
-|---|---:|
-| Training | 3,946 |
-| Validation | 674 |
-| Testing | 667 |
-| Total | 5,287 |
-
-**Model:** YOLOv8n
-
-**Key features:**
-- Dashboard image upload.
-- Warning-light detection.
-- Detection confidence scores.
-- Annotated image output.
-
-**Important files include:**
-- `dataset/expanded_warning_lights/`
-- `runs/detect/warning_light_final/weights/best.pt`
-- `data.yaml`
-
-### Member 4 – Web Application and Integration
-
-**Objective:** Integrate all project modules into a user-friendly web application.
-
-**Technology:** Python Flask
-
-**Implementation:**
-- Developed the central Flask application.
-- Integrated AI/ML fault prediction.
-- Integrated sensor monitoring and OBD diagnostics.
-- Integrated Computer Vision image scanning.
-- Connected Data Science analytics and reports.
-- Implemented nearby mechanic search.
-- Developed the AI Repair Chatbot using Ollama.
-
-**Key features:**
-- Dashboard.
-- Fault prediction.
-- OBD diagnostics.
-- Sensor monitoring.
-- Image scanning.
-- Analytics and reports.
-- Nearby mechanic finder.
-- AI Repair Chatbot.
-
-## 4. AI Repair Chatbot – Ollama Integration
-
-The project includes a locally running AI chatbot powered by Ollama.
-
-**Model:** `llama3.2:3b`
-
-The chatbot uses information supplied by the project's existing modules to provide relevant vehicle guidance.
-
-**Capabilities:**
-- Explains possible AI/ML fault predictions.
-- Provides guidance about relevant sensor alerts.
-- Explains OBD diagnostic information.
-- Uses relevant Computer Vision scan results.
-- Provides basic vehicle self-check guidance.
-- Explains when professional mechanical assistance is necessary.
-- Maintains relevant conversational context.
-- Directs users to the Nearby Mechanics page when required.
-
-The chatbot runs locally through the Ollama API, avoiding the need for a cloud-based LLM service for its responses.
-
-**Safety:** Chatbot responses are informational and do not replace professional vehicle inspection or diagnosis.
-
-## 5. Technology Stack
-
-| Area | Technologies |
+| Category | Technologies |
 |---|---|
 | Programming Language | Python |
 | Web Framework | Flask |
 | Machine Learning | Scikit-learn |
-| Text Processing | TF-IDF |
-| Similarity Matching | Cosine Similarity |
-| Computer Vision | YOLOv8, OpenCV |
+| Computer Vision | OpenCV, YOLOv8 |
 | Data Analysis | Pandas, NumPy |
-| Data Visualisation | Matplotlib |
+| Data Visualization | Matplotlib |
 | Database | SQLite |
-| Local AI | Ollama, Llama 3.2 |
-| Mechanic Search | OpenStreetMap Overpass API |
-| Maps and Navigation | Google Maps |
+| AI Chatbot | Ollama |
+| Frontend | HTML, CSS, JavaScript |
+| Mapping | Google Maps |
+| Version Control | Git, GitHub |
 
-## 6. Project Folder Structure
+### 5. System Architecture
+
+The application follows a modular architecture in which four independent modules are integrated through a Flask-based web application.
+
+**System Workflow:**
+
+1. The user enters vehicle symptoms or uploads a dashboard image.
+2. The AI/ML module analyzes symptoms and predicts possible faults.
+3. The Computer Vision module detects dashboard warning lights.
+4. The sensor simulator generates vehicle sensor readings.
+5. The Data Science module provides historical complaint insights.
+6. The AI Repair Chatbot helps users understand the predicted faults.
+7. The mechanic navigation module helps users find nearby repair services.
+8. Results are displayed through the web dashboard.
+
+### 6. Project Directory Structure
 
 ```text
-breakdown car analysis/
+Breakdown-Car-Assistant/
 │
 ├── AI ML model/
 │   ├── aiml_module.py
 │   ├── cleaned_car_faults.csv
 │   ├── automotive_faults (AIML fault prediction).json
-│   ├── sensor_simulator.py
 │   └── dtc-database/
-│       └── data/
-│           └── dtc_codes.db
-│
-├── Data Science/
-│   ├── cleaned_vehicle_complaints.csv
-│   ├── year_wise_analysis.csv
-│   ├── advanced_component_analysis.csv
-│   ├── manufacturer_safety_comparison.csv
-│   ├── future_complaint_predictions.csv
-│   └── prediction_model_metrics.csv
 │
 ├── Computer Vision/
 │   ├── dataset/
-│   │   └── expanded_warning_lights/
-│   └── runs/
-│       └── detect/
-│           └── warning_light_final/
-│               └── weights/
-│                   └── best.pt
+│   ├── unseen_test_images/
+│   ├── runs/
+│   │   └── detect/
+│   │       └── warning_light_final/
+│   │           └── weights/
+│   │               └── best.pt
+│   ├── data.yaml
+│   └── other model files
 │
-└── Web Application/
-    ├── app.py
-    ├── ollama_service.py
-    ├── templates/
-    ├── static/
-    └── requirements.txt
+├── Data Science/
+│   ├── cleaned_vehicle_complaints.csv
+│   ├── analysis and forecasting files
+│   └── visualizations/
+│
+├── Web Application/
+│   ├── app.py
+│   ├── aiml_module.py
+│   ├── sensor_simulator.py
+│   ├── ollama_service.py
+│   ├── templates/
+│   └── static/
+│
+├── requirements.txt
+├── .gitignore
+├── .gitattributes
+└── README.md
 ```
 
-*Note: This is a representative structure. Additional project files, templates, datasets and generated outputs are maintained in their respective folders.*
+*Note: The directory structure is a representative overview. The actual repository may contain additional files and folders.*
 
-## 7. Installation and Execution
+### 7. Installation and Setup
 
-### Prerequisites
+#### Prerequisites
 
-- Python 3.12 or compatible version.
-- Ollama installed.
-- Required Python packages.
-- Project datasets and model files.
+- Python 3.10 or above
+- Git
+- Git LFS
+- Ollama (for local chatbot functionality)
 
-### Step 1 – Install Python Dependencies
+#### Step 1: Clone the Repository
 
-Open PowerShell in the Web Application directory:
+```bash
+git clone https://github.com/TanushriJK-0906/Breakdown-Car-Assistant.git
+```
 
-```powershell
+#### Step 2: Navigate to the Project
+
+```bash
+cd Breakdown-Car-Assistant
+```
+
+#### Step 3: Create a Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+Activate it on Windows:
+
+```bash
+venv\Scripts\activate
+```
+
+#### Step 4: Install Dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-If a dependency is not included in the requirements file, install the required package separately.
+#### Step 5: Download Git LFS Files
 
-### Step 2 – Start Ollama
-
-Ensure Ollama is running and the model is available:
-
-```powershell
-ollama list
+```bash
+git lfs install
+git lfs pull
 ```
 
-The required model is:
+#### Step 6: Start Ollama
 
-```powershell
+Install Ollama and download the required model:
+
+```bash
 ollama pull llama3.2:3b
 ```
 
-### Step 3 – Run the Flask Application
+Make sure the Ollama service is running.
 
-```powershell
+#### Step 7: Run the Web Application
+
+```bash
 cd "Web Application"
 python app.py
 ```
 
-### Step 4 – Open the Application
-
-Open the following address in your browser:
+Open the local application in your browser using the Flask URL displayed in the terminal, typically:
 
 ```text
 http://127.0.0.1:5000
 ```
 
-The dashboard provides access to the integrated project modules.
+### 8. Key Features
 
-## 8. System Workflow
+**1. AI-Based Vehicle Fault Prediction**
 
-1. The user opens the Breakdown Car Assistant web application.
-2. The user enters vehicle symptoms or provides a dashboard image.
-3. The AI/ML module predicts possible faults.
-4. The Computer Vision module identifies dashboard warning lights when an image is submitted.
-5. The sensor simulator generates vehicle sensor readings.
-6. The OBD module retrieves diagnostic code information.
-7. The Data Science module provides complaint analytics and forecasts.
-8. The AI Repair Chatbot explains relevant available results.
-9. If professional assistance is required, the user can access the Nearby Mechanics page.
+Analyzes vehicle symptoms and predicts possible faulty components.
 
-## 9. Safety and Limitations
+**2. Vehicle Sensor Simulation**
 
-- AI/ML predictions indicate possible faults, not confirmed diagnoses.
-- Computer Vision detections may not always be accurate.
-- Sensor readings are simulated rather than collected from physical vehicle hardware.
-- OBD information depends on the available diagnostic database.
-- Data Science forecasts are estimates based on historical data.
-- Mechanic availability and locations depend on external map and location services.
-- The chatbot provides informational guidance and cannot physically inspect a vehicle.
+Generates simulated readings for parameters such as:
+- Engine temperature
+- Battery voltage
+- Engine RPM
+- Engine load
 
-## 10. Future Enhancements
+**3. Dashboard Warning Light Detection**
 
-- Integration with real vehicle OBD hardware.
-- Improved fault prediction using larger datasets.
-- Further improvement of dashboard warning-light detection.
-- Additional vehicle manufacturer-specific diagnostic support.
-- Enhanced chatbot responses and multilingual support.
+Uses YOLOv8 to identify and classify dashboard warning indicators from uploaded images.
+
+**4. Vehicle Complaint Analytics**
+
+Analyzes historical vehicle complaint data and identifies trends and patterns.
+
+**5. AI Repair Chatbot**
+
+Provides conversational assistance to help users understand vehicle faults and possible repair steps.
+
+**6. Nearby Mechanic Navigation**
+
+Helps users find nearby mechanics and access navigation through map services.
+
+### 9. Expected Results
+
+The integrated application aims to provide:
+
+- Possible vehicle fault predictions based on symptoms.
+- Dashboard warning light detection results.
+- Simulated sensor readings.
+- Historical vehicle complaint analysis.
+- AI-based repair assistance.
+- Nearby mechanic information and navigation.
+
+The system is intended as a preliminary vehicle troubleshooting assistant. Predictions should be verified by a qualified mechanic before repairs are performed.
+
+### 10. Future Enhancements
+
+- Integration with real vehicle OBD-II hardware.
+- Support for additional vehicle models.
+- Improved fault prediction accuracy.
+- Expansion of the dashboard warning light dataset.
+- Integration with remotely hosted AI services.
+- Mobile application development.
 - Improved real-time vehicle monitoring.
+- Additional diagnostic and maintenance recommendations.
 
-## 11. Conclusion
+### 11. Limitations
 
-Breakdown Car Assistant combines multiple AI and software technologies to provide an integrated vehicle assistance platform.
+- Sensor readings are simulated and are not collected directly from a physical vehicle.
+- Fault predictions are based on available training data and symptom matching.
+- Computer Vision performance depends on image quality and trained model coverage.
+- AI chatbot availability depends on the configured AI service.
+- Mechanic availability and location accuracy depend on external map and location services.
 
-By bringing together fault prediction, Computer Vision, sensor simulation, OBD diagnostics, vehicle complaint analytics, mechanic navigation and a locally powered AI chatbot, the project aims to make preliminary vehicle troubleshooting more accessible and understandable.
+### 12. Conclusion
 
-The system demonstrates how different Artificial Intelligence and Data Science modules can work together through a central web application.
+Breakdown Car Assistant demonstrates how Artificial Intelligence, Machine Learning, Computer Vision, and Data Science can be integrated into a single vehicle assistance platform.
+
+By combining fault prediction, dashboard warning light detection, vehicle complaint analytics, sensor simulation, chatbot assistance, and mechanic navigation, the project aims to make preliminary vehicle troubleshooting easier and more accessible.
+
+The project also demonstrates modular software development, model integration, data processing, and full-stack web application development.
 
 ---
 
 **Project:** Breakdown Car Assistant  
-**Architecture:** Integrated multi-module Flask web application  
-**AI Assistant:** Ollama – Llama 3.2 3B
-#   B r e a k d o w n - C a r - A s s i s t a n t  
- 
+**Repository:** https://github.com/TanushriJK-0906/Breakdown-Car-Assistant  
+**Domain:** Artificial Intelligence and Machine Learning  
+**Development:** Academic Capstone Project
